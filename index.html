@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>7과 중고 가전제품 경매 앱 v3 (초고속 연결)</title>
+<title>7과 중고 가전제품 경매 </title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -357,7 +357,7 @@
         <span style="font-size:0.78rem; color:var(--muted);" id="team-count">0팀</span>
       </div>
       <div class="add-team-row">
-        <input class="input" id="new-team-name" placeholder="학생들이 지은 팀 이름 입력 (예: 번개 팀)" style="flex:1;" onkeydown="if(event.key==='Enter') addTeamByTeacher()" />
+        <input class="input" id="new-team-name" placeholder="학생들이 지은 팀 이름 입력 (예: 번개 팀)" style="flex:1;" onkeydown="if(event.key==='Enter' && !event.isComposing) { event.preventDefault(); addTeamByTeacher(); }" />
         <button class="btn btn-primary btn-sm" onclick="addTeamByTeacher()">➕ 팀 추가</button>
       </div>
       <div class="team-list" id="team-list"></div>
@@ -542,8 +542,11 @@ const ITEMS = [
 ];
 
 const INITIAL_BUDGET = 50;
+const STORE_KEY = 'skku7_auction_v4_state';
+const ROOM_KEY = 'skku7_auction_v4_room';
 const MQTT_BROKERS = [
   'wss://broker.emqx.io:8084/mqtt',
+  'wss://mqtt.eclipseprojects.io:443/mqtt',
   'wss://broker.hivemq.com:8884/mqtt'
 ];
 
@@ -560,27 +563,50 @@ let state = {
 
 const params = new URLSearchParams(location.search);
 const joinRoomCode = params.get('room');
+const joinBrokerIdx = Number(params.get('b') || 0);
 let mqttClient = null;
+let activeBrokerIdx = 0;
 let roomCode = '';
 let clientId = 'c_' + Math.random().toString(36).slice(2, 10);
 let myTeamName = '';
 let myRole = '';
 let pickedTeam = '';
 let lastClientFlashSeq = 0;
+let syncTimer = null;
 
-function connectMQTT(brokerIdx, onConnected) {
-  const url = MQTT_BROKERS[brokerIdx % MQTT_BROKERS.length];
+function saveHostLocal() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    localStorage.setItem(ROOM_KEY, roomCode);
+  } catch (e) {}
+}
+
+function loadHostLocal() {
+  try {
+    const saved = localStorage.getItem(STORE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object' && parsed.teams) state = parsed;
+    }
+    const savedRoom = localStorage.getItem(ROOM_KEY);
+    if (savedRoom && /^\d{6}$/.test(savedRoom)) roomCode = savedRoom;
+  } catch (e) {}
+}
+
+function connectMQTT(brokerIdx, allowFallback, onConnected) {
+  const idx = brokerIdx % MQTT_BROKERS.length;
+  const url = MQTT_BROKERS[idx];
   const client = mqtt.connect(url, {
     clientId: 'skku7_' + Math.random().toString(36).slice(2, 10),
     clean: true,
-    connectTimeout: 5000,
+    connectTimeout: 4500,
     reconnectPeriod: 2000
   });
   let connectedOnce = false;
   const fallbackTimer = setTimeout(() => {
-    if (!connectedOnce && brokerIdx + 1 < MQTT_BROKERS.length) {
+    if (!connectedOnce && allowFallback && idx + 1 < MQTT_BROKERS.length) {
       try { client.end(true); } catch (e) {}
-      connectMQTT(brokerIdx + 1, onConnected);
+      connectMQTT(idx + 1, true, onConnected);
     }
   }, 4500);
 
@@ -588,7 +614,17 @@ function connectMQTT(brokerIdx, onConnected) {
     connectedOnce = true;
     clearTimeout(fallbackTimer);
     mqttClient = client;
-    onConnected(client);
+    activeBrokerIdx = idx;
+    onConnected(client, idx);
+  });
+}
+
+function renderHostQR() {
+  const qrEl = document.getElementById('qrcode');
+  qrEl.innerHTML = '';
+  const joinUrl = location.href.split('?')[0] + '?room=' + roomCode + '&b=' + activeBrokerIdx;
+  new QRCode(qrEl, {
+    text: joinUrl, width: 112, height: 112, colorDark: "#1E5645", colorLight: "#ffffff"
   });
 }
 
@@ -597,26 +633,26 @@ if (joinRoomCode) {
   document.getElementById('host-hdr-actions').style.display = 'none';
   document.getElementById('client-view').style.display = 'block';
   document.getElementById('mode-pill').textContent = '팀 입찰 화면';
-  initClient(joinRoomCode);
+  initClient(joinRoomCode, joinBrokerIdx);
 } else {
   initHost();
 }
 
 /* ==================== HOST LOGIC ==================== */
 function initHost() {
-  roomCode = String(Math.floor(100000 + Math.random() * 900000));
+  loadHostLocal();
+  if (!roomCode) {
+    roomCode = String(Math.floor(100000 + Math.random() * 900000));
+    saveHostLocal();
+  }
   document.getElementById('room-code-display').textContent = roomCode;
-
-  const joinUrl = location.href.split('?')[0] + '?room=' + roomCode;
-  new QRCode(document.getElementById('qrcode'), {
-    text: joinUrl, width: 112, height: 112, colorDark: "#1E5645", colorLight: "#ffffff"
-  });
-
+  renderHostQR();
   renderHost();
 
-  connectMQTT(0, client => {
+  connectMQTT(0, true, (client, idx) => {
     document.getElementById('conn-status').style.color = 'var(--green-mid)';
-    document.getElementById('conn-status').textContent = '🟢 초고속 실시간 연결됨';
+    document.getElementById('conn-status').textContent = '🟢 실시간 동기화 연결됨';
+    if (idx !== 0) renderHostQR();
     client.subscribe(`skku7/auc/${roomCode}/action`);
     broadcastState();
 
@@ -632,6 +668,7 @@ function initHost() {
 }
 
 function broadcastState() {
+  saveHostLocal();
   if (!mqttClient || !mqttClient.connected) return;
   mqttClient.publish(`skku7/auc/${roomCode}/state`, JSON.stringify(state), { retain: true, qos: 0 });
 }
@@ -648,6 +685,7 @@ function addTeamByTeacher() {
   if (state.teams[name]) return alert('이미 같은 이름의 팀이 있습니다.');
   state.teams[name] = { budget: INITIAL_BUDGET, won: [] };
   input.value = '';
+  showFlash(`✅ [${name}] 팀 등록 완료!`);
   renderHost();
   broadcastState();
 }
@@ -660,6 +698,10 @@ function deleteTeam(name) {
 }
 
 function handleHostMessage(data) {
+  if (data.type === 'REQUEST_STATE') {
+    broadcastState();
+    return;
+  }
   if (data.type === 'SUBMIT_OPINION') {
     const item = ITEMS[state.currentIdx];
     if (state.sold[item.id]) {
@@ -905,20 +947,30 @@ function openFinalResults() {
 function closeResults() { document.getElementById('results-modal').classList.remove('open'); }
 
 /* ==================== CLIENT (MOBILE) LOGIC ==================== */
-function initClient(targetCode) {
+function initClient(targetCode, targetBrokerIdx) {
   roomCode = targetCode;
-  connectMQTT(0, client => {
+  connectMQTT(targetBrokerIdx, false, client => {
     const el = document.getElementById('client-join-msg');
     el.style.color = 'var(--green-mid)';
-    el.textContent = '🟢 교실 화면과 연결 완료! 팀을 선택하세요.';
+    el.textContent = '🟢 교실 화면과 연결 완료! 팀 목록 불러오는 중...';
 
     client.subscribe(`skku7/auc/${roomCode}/state`);
     client.subscribe(`skku7/auc/${roomCode}/reply/${clientId}`);
+
+    const reqState = () => {
+      if (client.connected) {
+        client.publish(`skku7/auc/${roomCode}/action`, JSON.stringify({ type: 'REQUEST_STATE', clientId }), { qos: 0 });
+      }
+    };
+    reqState();
+    syncTimer = setInterval(reqState, 2500);
 
     client.on('message', (topic, payload) => {
       try {
         const data = JSON.parse(payload.toString());
         if (topic === `skku7/auc/${roomCode}/state`) {
+          if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+          el.textContent = '🟢 교실 화면과 동기화 완료! 팀을 선택하세요.';
           const prevSeq = lastClientFlashSeq;
           state = data;
           renderClientTeamPicker();
