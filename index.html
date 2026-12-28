@@ -3,9 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>7과 중고 가전제품 경매 </title>
+<title>7과 중고 가전제품 경매</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
-<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   :root {
@@ -32,39 +31,42 @@
     color: var(--text);
     line-height: 1.5;
     min-height: 100vh;
+    padding-bottom: 36px;
   }
 
-  /* FLASH / SPARKLE ANIMATION */
   @keyframes darkBidFlash {
     0%   { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.95); background: #422006; transform: scale(1.015); }
-    45%  { box-shadow: 0 0 32px 12px rgba(251, 191, 36, 0.7); background: #78350F; transform: scale(1.02); }
+    45%  { box-shadow: 0 0 32px 12px rgba(251, 191, 36, 0.72); background: #78350F; transform: scale(1.02); }
     100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); background: #132A23; transform: scale(1); }
   }
   .flash-dark { animation: darkBidFlash 0.95s ease-out; }
 
-  /* HEADER */
   header {
     background: linear-gradient(135deg, var(--green-deep) 0%, var(--green-mid) 100%);
     color: #fff;
-    padding: 13px 22px;
+    padding: 12px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     box-shadow: 0 4px 16px rgba(30, 86, 69, 0.18);
+    flex-wrap: wrap;
   }
-  .brand { font-size: 1.18rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .brand { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .pill {
-    font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
     background: rgba(255,255,255,0.18); color: #fff;
   }
-  .hdr-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ver-pill {
+    font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(253, 230, 138, 0.22); color: #FDE68A;
+  }
+  .hdr-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 
-  /* BUTTONS */
   .btn {
-    border: none; border-radius: 12px; padding: 10px 16px; font-family: inherit;
-    font-size: 0.9rem; font-weight: 800; cursor: pointer; transition: transform 0.1s, opacity 0.15s;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: none; border-radius: 12px; padding: 10px 15px; font-family: inherit;
+    font-size: 0.88rem; font-weight: 800; cursor: pointer; transition: transform 0.1s, opacity 0.15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   }
   .btn:active { transform: scale(0.97); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -74,15 +76,14 @@
   .btn-rose { background: var(--rose); color: #fff; }
   .btn-outline { background: #fff; color: var(--green-deep); border: 1.5px solid var(--border); }
   .btn-ghost { background: rgba(255,255,255,0.18); color: #fff; }
-  .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 10px; }
+  .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 9px; }
 
-  /* HOST LAYOUT */
   .host-wrap {
     max-width: 1360px;
     margin: 16px auto;
-    padding: 0 18px 40px;
+    padding: 0 18px 24px;
     display: grid;
-    grid-template-columns: 1.38fr 1fr;
+    grid-template-columns: 1.35fr 1fr;
     gap: 18px;
   }
   .card {
@@ -93,15 +94,14 @@
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
   }
   .card-title {
-    font-size: 0.98rem; font-weight: 800; color: var(--green-deep);
-    margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.96rem; font-weight: 800; color: var(--green-deep);
+    margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
 
-  /* ITEM SHOWCASE */
   .item-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .item-tab {
     border: 1.5px solid var(--border); background: #fff; color: var(--muted);
-    padding: 6px 13px; border-radius: 999px; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+    padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.83rem; cursor: pointer;
   }
   .item-tab.active { background: var(--green-deep); color: #fff; border-color: var(--green-deep); }
   .item-tab.sold { background: #F1F5F9; color: #94A3B8; text-decoration: line-through; }
@@ -117,7 +117,7 @@
   .item-emoji {
     font-size: 2.5rem; width: 62px; height: 62px; border-radius: 15px;
     background: #fff; border: 1.5px solid #CBE7DC;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .item-name { font-size: 1.65rem; font-weight: 900; color: var(--green-deep); }
   .item-prices { font-size: 0.9rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
@@ -126,104 +126,87 @@
     padding: 12px 16px; border-radius: 0 12px 12px 0;
     list-style: none; display: flex; flex-direction: column; gap: 6px;
   }
-  .item-desc-list li {
-    font-size: 1.06rem; font-weight: 700; color: var(--text); line-height: 1.45;
-  }
+  .item-desc-list li { font-size: 1.05rem; font-weight: 700; color: var(--text); line-height: 1.45; }
 
-  /* LIVE BID BANNER */
   .bid-stage {
     background: #132A23;
     color: #fff;
     border-radius: 16px;
     padding: 18px 20px;
     margin-bottom: 14px;
-    transition: background 0.3s;
   }
-  .bid-stage-label { font-size: 0.84rem; color: #A7F3D0; font-weight: 700; }
+  .bid-stage-label { font-size: 0.82rem; color: #A7F3D0; font-weight: 700; }
   .bid-main {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    margin-top: 4px;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 4px;
   }
   .bid-team { font-size: 1.7rem; font-weight: 900; color: #FDE68A; }
-  .bid-price { font-size: 2.25rem; font-weight: 900; color: #fff; }
-  .reason-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;
-  }
-  .reason-card {
-    border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; line-height: 1.45;
-  }
+  .bid-price { font-size: 2.2rem; font-weight: 900; color: #fff; }
+  .reason-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .reason-card { border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; line-height: 1.45; }
   .reason-pro { background: rgba(37, 99, 235, 0.25); border: 1px solid rgba(147, 197, 253, 0.45); color: #EFF6FF; }
   .reason-con { background: rgba(225, 29, 72, 0.25); border: 1px solid rgba(253, 164, 175, 0.45); color: #FFF1F2; }
   .bid-prompt {
     margin-top: 10px; background: var(--amber-soft); color: #78350F;
-    border-radius: 10px; padding: 9px 12px; font-size: 0.88rem; font-weight: 800;
+    border-radius: 10px; padding: 9px 12px; font-size: 0.86rem; font-weight: 800;
   }
 
-  /* PENDING / TEAM SUBMISSIONS ON HOST */
-  .pending-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .pending-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
   .pending-row {
     background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 11px;
     padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font-size: 0.85rem; flex-wrap: wrap;
+    font-size: 0.84rem; flex-wrap: wrap;
   }
   .pending-row.ready { border-color: var(--green-mid); background: var(--green-soft); }
-  .badge {
-    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800;
-  }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
   .badge-ok { background: #DCFCE7; color: #166534; }
   .badge-wait { background: #F1F5F9; color: #64748B; }
 
-  /* RIGHT COLUMN */
   .qr-box {
     display: flex; align-items: center; gap: 14px;
     background: var(--green-soft); border: 1.5px dashed var(--green-mid);
     border-radius: 14px; padding: 12px; margin-bottom: 12px;
   }
-  #qrcode { background: #fff; padding: 7px; border-radius: 10px; flex-shrink: 0; }
-  .qr-info h3 { font-size: 0.96rem; font-weight: 800; color: var(--green-deep); margin-bottom: 3px; }
-  .qr-info p { font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
-  .room-code {
-    display: inline-block; background: var(--green-deep); color: #FDE68A;
-    font-weight: 900; font-size: 0.98rem; padding: 3px 11px; border-radius: 8px; letter-spacing: 0.08em;
-  }
+  #qrcode { background: #fff; padding: 7px; border-radius: 10px; flex-shrink: 0; cursor: pointer; }
+  #qrcode:hover { outline: 2px solid var(--green-mid); }
+  .qr-info h3 { font-size: 0.95rem; font-weight: 800; color: var(--green-deep); margin-bottom: 3px; }
+  .qr-info p { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
 
-  .add-team-row { display: flex; gap: 6px; margin-bottom: 10px; }
   .input {
-    border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 12px;
-    font-family: inherit; font-size: 0.9rem; outline: none; background: #fff;
+    border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 11px;
+    font-family: inherit; font-size: 0.88rem; outline: none; background: #fff;
   }
   .input:focus { border-color: var(--green-mid); }
 
-  .team-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-  .team-chip {
-    border: 1.5px solid var(--border); border-radius: 12px; padding: 9px 11px;
-    background: #fff; display: flex; flex-direction: column; gap: 2px; position: relative;
+  .add-team-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .team-list { display: flex; flex-direction: column; gap: 7px; }
+  .team-row {
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 8px 10px;
+    background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
-  .team-chip.leading { border-color: var(--amber); background: #FFFBEB; }
-  .team-chip-name { font-weight: 800; font-size: 0.92rem; color: var(--green-deep); }
-  .team-chip-meta { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
-  .team-del {
-    position: absolute; top: 6px; right: 7px; border: none; background: transparent;
-    color: #94A3B8; cursor: pointer; font-size: 0.85rem; font-weight: 800;
+  .team-row.leading { border-color: var(--amber); background: #FFFBEB; }
+  .team-name-input {
+    border: 1.5px solid transparent; background: transparent; font-family: inherit;
+    font-size: 0.94rem; font-weight: 800; color: var(--green-deep);
+    padding: 4px 6px; border-radius: 7px; flex: 1; min-width: 80px;
   }
+  .team-name-input:focus { border-color: var(--green-mid); background: #fff; outline: none; }
+  .team-meta { font-size: 0.76rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
 
-  .log-list { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .log-list { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
   .log-item {
-    background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
-    padding: 8px 11px; font-size: 0.83rem;
+    background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; font-size: 0.82rem;
   }
 
-  /* BIG FLASH TOAST */
   .flash-banner {
-    position: fixed; top: 74px; left: 50%; transform: translateX(-50%) scale(0.9);
-    background: var(--amber); color: #fff; padding: 14px 26px; border-radius: 999px;
-    font-size: 1.2rem; font-weight: 900; box-shadow: 0 12px 32px rgba(217,119,6,0.45);
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%) scale(0.9);
+    background: var(--amber); color: #fff; padding: 13px 24px; border-radius: 999px;
+    font-size: 1.15rem; font-weight: 900; box-shadow: 0 12px 32px rgba(217,119,6,0.45);
     opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 999;
     white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
   }
   .flash-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
-  /* MOBILE CLIENT VIEW */
+  /* CLIENT (MOBILE) */
   .client-wrap { max-width: 460px; margin: 0 auto; padding: 14px 14px 44px; }
   .client-card {
     background: #fff; border: 1px solid var(--border); border-radius: 20px;
@@ -231,15 +214,16 @@
   }
   .team-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
   .team-pick-btn {
-    border: 2px solid var(--border); background: #fff; border-radius: 14px; padding: 14px 10px;
-    font-family: inherit; font-size: 1rem; font-weight: 800; color: var(--green-deep); cursor: pointer;
+    border: 2px solid var(--border); background: #fff; border-radius: 14px; padding: 13px 8px;
+    font-family: inherit; font-size: 0.98rem; font-weight: 800; color: var(--green-deep); cursor: pointer;
+    word-break: keep-all;
   }
   .team-pick-btn.selected { border-color: var(--green-deep); background: var(--green-soft); }
 
   .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
   .role-btn {
-    border: 2px solid var(--border); background: #fff; border-radius: 14px; padding: 14px 10px;
-    font-family: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer; text-align: center;
+    border: 2px solid var(--border); background: #fff; border-radius: 14px; padding: 13px 8px;
+    font-family: inherit; font-size: 0.94rem; font-weight: 800; cursor: pointer; text-align: center;
   }
   .role-btn.pro.selected { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
   .role-btn.con.selected { border-color: var(--rose); background: var(--rose-soft); color: var(--rose); }
@@ -255,19 +239,24 @@
     background: var(--amber-soft); color: #92400E; border: none; cursor: pointer;
   }
 
-  /* MODAL */
   .modal-bg {
     position: fixed; inset: 0; background: rgba(15,23,42,0.6);
-    display: none; align-items: center; justify-content: center; padding: 18px; z-index: 1000;
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
   }
   .modal-bg.open { display: flex; }
   .modal {
-    background: #fff; border-radius: 22px; max-width: 800px; width: 100%;
-    max-height: 88vh; overflow-y: auto; padding: 24px;
+    background: #fff; border-radius: 22px; max-width: 820px; width: 100%;
+    max-height: 88vh; overflow-y: auto; padding: 22px;
   }
-  .res-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+  .res-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.87rem; }
   .res-table th { background: var(--green-deep); color: #fff; padding: 9px; text-align: center; }
   .res-table td { border: 1px solid var(--border); padding: 9px; text-align: center; }
+
+  .footer-credit {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 500;
+    background: #14362B; color: #D1FAE5; text-align: center;
+    font-size: 0.72rem; font-weight: 700; padding: 4px 10px;
+  }
 
   @media (max-width: 960px) {
     .host-wrap { grid-template-columns: 1fr; }
@@ -281,17 +270,19 @@
   <div class="brand">
     <span>💸</span>
     <span>7과 중고 가전제품 경매</span>
+    <span class="ver-pill">v1.0</span>
     <span class="pill" id="mode-pill">교사 화면</span>
   </div>
   <div class="hdr-actions" id="host-hdr-actions">
-    <button class="btn btn-amber btn-sm" onclick="openFinalResults()">🎉 반전 수리비 공개 & 우승 발표</button>
-    <button class="btn btn-ghost btn-sm" onclick="resetAuction()">🔄 초기화</button>
+    <button class="btn btn-amber btn-sm" onclick="openFinalResults()">🎉 수리비 공개 & 우승</button>
+    <button class="btn btn-ghost btn-sm" onclick="syncNow(true)">🔄 시트 새로고침</button>
+    <button class="btn btn-ghost btn-sm" onclick="resetAuction()">초기화</button>
   </div>
 </header>
 
 <div id="flash-banner" class="flash-banner"></div>
 
-<!-- ==================== HOST (TEACHER PROJECTOR) VIEW ==================== -->
+<!-- ==================== 교사 화면 ==================== -->
 <div id="host-view" class="host-wrap">
   <div>
     <div class="card">
@@ -299,27 +290,23 @@
       <div class="item-hero" id="item-hero"></div>
 
       <div class="bid-stage" id="host-bid-stage">
-        <div class="bid-stage-label">🔥 현재 최고 입찰 (찬성 + 반대 2명 모두 제출 시 입찰 확정!)</div>
+        <div class="bid-stage-label">🔥 현재 최고 입찰 (찬성 + 반대 2명 모두 제출 시 반영)</div>
         <div class="bid-main">
           <div class="bid-team" id="cur-bid-team">아직 입찰 팀 없음</div>
           <div class="bid-price" id="cur-bid-price">15만 원</div>
         </div>
         <div class="reason-grid">
-          <div class="reason-card reason-pro" id="cur-bid-pro">
-            <strong>👍 찬성 이유:</strong> 대기 중...
-          </div>
-          <div class="reason-card reason-con" id="cur-bid-con">
-            <strong>👎 반대 이유:</strong> 대기 중...
-          </div>
+          <div class="reason-card reason-pro" id="cur-bid-pro"><strong>👍 찬성 이유:</strong> 대기 중...</div>
+          <div class="reason-card reason-con" id="cur-bid-con"><strong>👎 반대 이유:</strong> 대기 중...</div>
         </div>
         <div class="bid-prompt">
-          🎤 선생님 질문: 찬성·반대 두 학생 모두 7과 문법(-던 / -(으)ㄹ지도 모르다 / 피동사 / -(으)ㄹ 텐데)으로 이유 말하기!
+          🎤 찬성·반대 두 학생 모두 7과 문법(-던 / -(으)ㄹ지도 모르다 / 피동사 / -(으)ㄹ 텐데)으로 말하기!
         </div>
       </div>
 
       <div style="margin-bottom:14px;">
         <div style="font-size:0.84rem; font-weight:800; color:var(--green-deep); margin-bottom:6px;">
-          📋 이번 매물 팀별 제출 현황 (찬성·반대 2명 모두 제출해야 입찰 반영!)
+          📋 이번 매물 팀별 제출 현황
         </div>
         <div class="pending-list" id="pending-list"></div>
       </div>
@@ -340,74 +327,71 @@
   <div>
     <div class="card" style="margin-bottom:14px;">
       <div class="card-title">
-        <span>📱 QR 코드 입장</span>
-        <span id="conn-status" style="font-size:0.78rem; color:var(--amber);">🟡 서버 연결 중...</span>
+        <span>📱 QR 입장 (학생용 · 클릭 시 확대)</span>
+        <span id="conn-status" style="font-size:0.78rem; color:var(--green-mid);">🟢 시트 실시간 연동</span>
       </div>
       <div class="qr-box">
-        <div id="qrcode"></div>
+        <div id="qrcode" title="클릭하면 QR 코드를 크게 볼 수 있어요"></div>
         <div class="qr-info">
-          <h3>① 선생님이 아래에서 팀 이름 등록</h3>
-          <p>② 학생들이 QR 스캔 → 자기 팀 선택 + 찬성/반대 역할 선택!</p>
-          <div>방 코드: <span class="room-code" id="room-code-display">----</span></div>
+          <h3>스마트폰으로 QR 스캔!</h3>
+          <p>구글 시트 HTTPS 연동이라 와이파이·LTE 어디서든 바로 연결됩니다.</p>
+          <button class="btn btn-outline btn-sm" onclick="copyStudentUrl()">🔗 학생 링크 복사</button>
         </div>
       </div>
 
-      <div class="card-title" style="margin-top:4px;">
-        <span>🏆 팀 등록 & 예산 현황 (기본 50만 원)</span>
-        <span style="font-size:0.78rem; color:var(--muted);" id="team-count">0팀</span>
+      <div class="card-title" style="margin-top:6px;">
+        <span>🏆 팀 이름 & 예산 (기본 7팀 · 50만 원)</span>
+        <span style="font-size:0.78rem; color:var(--muted);" id="team-count">7팀</span>
+      </div>
+      <div style="font-size:0.77rem; color:var(--muted); margin-bottom:8px;">
+        이름을 바꾸고 [저장]을 누르면 학생 화면에 바로 반영됩니다. (입찰 기록 유지)
       </div>
       <div class="add-team-row">
-        <input class="input" id="new-team-name" placeholder="학생들이 지은 팀 이름 입력 (예: 번개 팀)" style="flex:1;" onkeydown="if(event.key==='Enter' && !event.isComposing) { event.preventDefault(); addTeamByTeacher(); }" />
-        <button class="btn btn-primary btn-sm" onclick="addTeamByTeacher()">➕ 팀 추가</button>
+        <input class="input" id="new-team-name" placeholder="팀 추가 (예: 번개 팀)" style="flex:1;" />
+        <button class="btn btn-primary btn-sm" onclick="addTeamHandler()">➕ 추가</button>
       </div>
       <div class="team-list" id="team-list"></div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>📜 실시간 입찰 완료 기록</span></div>
-      <div class="log-list" id="bid-log">
-        <div style="font-size:0.84rem; color:var(--muted); text-align:center; padding:10px;">아직 입찰 기록이 없습니다.</div>
-      </div>
+      <div class="card-title"><span>📜 실시간 입찰 기록</span></div>
+      <div class="log-list" id="bid-log"></div>
     </div>
   </div>
 </div>
 
-<!-- ==================== CLIENT (STUDENT MOBILE) VIEW ==================== -->
+<!-- ==================== 학생 모바일 화면 ==================== -->
 <div id="client-view" class="client-wrap" style="display:none;">
   <div id="client-join" class="client-card">
-    <h2 style="font-size:1.28rem; font-weight:900; color:var(--green-deep); margin-bottom:4px;">🛍️ 우리 팀 & 역할 선택</h2>
-    <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">선생님이 등록한 팀을 누르고, 찬성/반대 역할을 고르세요!</p>
+    <h2 style="font-size:1.25rem; font-weight:900; color:var(--green-deep); margin-bottom:4px;">🛍️ 팀 & 역할 선택</h2>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">우리 팀을 누르고 찬성 / 반대를 선택하세요.</p>
 
-    <div style="font-size:0.84rem; font-weight:800; color:var(--green-deep); margin-bottom:6px;">1. 우리 팀 선택</div>
-    <div class="team-pick-grid" id="client-team-grid">
-      <div style="grid-column:1/-1; text-align:center; padding:14px; font-size:0.85rem; color:var(--muted); background:#F8FAFC; border-radius:12px;">
-        ⏳ 교실 화면에서 팀 목록을 불러오는 중...
-      </div>
-    </div>
+    <div style="font-size:0.84rem; font-weight:800; color:var(--green-deep); margin-bottom:6px;">1. 우리 팀</div>
+    <div class="team-pick-grid" id="client-team-grid"></div>
 
-    <div style="font-size:0.84rem; font-weight:800; color:var(--green-deep); margin-bottom:6px;">2. 내 역할 선택 (팀당 찬성 1명 + 반대 1명)</div>
+    <div style="font-size:0.84rem; font-weight:800; color:var(--green-deep); margin-bottom:6px;">2. 역할 (찬성 1명 + 반대 1명)</div>
     <div class="role-grid">
-      <button class="role-btn pro" id="role-pro-btn" onclick="pickRole('pro')">
-        👍 찬성 (사자!)<br/><span style="font-size:0.74rem; font-weight:600;">금액 + 찬성 이유</span>
+      <button class="role-btn pro" id="role-pro-btn" data-role="pro">
+        👍 찬성 (사자!)<br/><span style="font-size:0.74rem; font-weight:600;">금액 + 이유</span>
       </button>
-      <button class="role-btn con" id="role-con-btn" onclick="pickRole('con')">
-        👎 반대 (말자!)<br/><span style="font-size:0.74rem; font-weight:600;">반대 이유 쓰기</span>
+      <button class="role-btn con" id="role-con-btn" data-role="con">
+        👎 반대 (말자!)<br/><span style="font-size:0.74rem; font-weight:600;">반대 이유</span>
       </button>
     </div>
 
-    <button class="btn btn-primary" style="width:100%; padding:14px; font-size:1rem;" onclick="enterClientBidRoom()">🚀 경매장 입장하기</button>
-    <div id="client-join-msg" style="margin-top:10px; font-size:0.83rem; font-weight:700; text-align:center; color:var(--amber);">🟡 교실 서버에 연결 중...</div>
+    <button class="btn btn-primary" style="width:100%; padding:14px; font-size:1rem;" id="btn-enter-room">🚀 경매장 들어가기</button>
+    <div id="client-join-msg" style="margin-top:10px; font-size:0.82rem; font-weight:700; text-align:center; color:var(--green-mid);">🟢 실시간 연결 완료</div>
   </div>
 
   <div id="client-bid-ui" style="display:none;">
     <div class="client-card" style="background:var(--green-deep); color:#fff; padding:14px 18px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div style="font-weight:900; font-size:1.05rem; color:#FDE68A;" id="c-my-team">우리 팀</div>
+        <div style="font-weight:900; font-size:1.05rem; color:#FDE68A;" id="c-my-team">팀 1</div>
         <div style="font-size:0.88rem; font-weight:800;">남은 돈: <span id="c-my-budget">50</span>만 원</div>
       </div>
       <div style="font-size:0.8rem; color:#A7F3D0; margin-top:4px; display:flex; justify-content:space-between; align-items:center;">
         <span id="c-my-role-badge">역할: 찬성</span>
-        <button class="btn btn-ghost btn-sm" style="padding:3px 9px; font-size:0.74rem;" onclick="switchMyRole()">🔄 역할 바꾸기</button>
+        <button class="btn btn-ghost btn-sm" style="padding:3px 9px; font-size:0.74rem;" id="btn-switch-role">🔄 역할 바꾸기</button>
       </div>
     </div>
 
@@ -415,7 +399,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div style="font-size:0.74rem; color:#A7F3D0;">🔥 현재 최고 입찰</div>
-          <div style="font-size:1.05rem; font-weight:900; color:#FDE68A;" id="c-cur-team">아직 입찰 없음</div>
+          <div style="font-size:1.05rem; font-weight:900; color:#FDE68A;" id="c-cur-team">입찰 없음</div>
         </div>
         <div style="font-size:1.6rem; font-weight:900;" id="c-cur-price">15만 원</div>
       </div>
@@ -430,508 +414,506 @@
 
       <div id="c-pro-panel">
         <label style="display:block; font-size:0.84rem; font-weight:800; color:var(--blue); margin-bottom:5px;">💰 입찰 금액 (만 원)</label>
-        <input class="input" id="c-bid-amount" type="number" style="width:100%; font-size:1.15rem; font-weight:800; text-align:center;" />
+        <input class="input" id="c-bid-amount" type="number" inputmode="numeric" style="width:100%; font-size:1.15rem; font-weight:800; text-align:center;" />
         <div class="quick-bids">
-          <button class="qbid-btn" onclick="bumpBid(1)">+1만 원</button>
-          <button class="qbid-btn" onclick="bumpBid(2)">+2만 원</button>
-          <button class="qbid-btn" onclick="bumpBid(5)">+5만 원</button>
+          <button class="qbid-btn" data-bump="1">+1만 원</button>
+          <button class="qbid-btn" data-bump="2">+2만 원</button>
+          <button class="qbid-btn" data-bump="5">+5만 원</button>
         </div>
-        <label style="display:block; font-size:0.84rem; font-weight:800; color:var(--blue); margin-bottom:5px;">👍 찬성 이유 (왜 사야 해요?)</label>
+        <label style="display:block; font-size:0.84rem; font-weight:800; color:var(--blue); margin-bottom:5px;">👍 찬성 이유</label>
         <div class="grammar-tags">
-          <button class="gtag" onclick="insertHint('간단하게 고칠 수 있을지도 몰라요.')">-(으)ㄹ지도 몰라요</button>
-          <button class="gtag" onclick="insertHint('새로 사면 비용이 많이 들 텐데 이게 싸요.')">-(으)ㄹ 텐데</button>
-          <button class="gtag" onclick="insertHint('어제까지 잘 쓰던 물건이라서 괜찮아요.')">-던</button>
+          <button class="gtag" data-hint="간단하게 고칠 수 있을지도 몰라요.">-(으)ㄹ지도 몰라요</button>
+          <button class="gtag" data-hint="새로 사면 비용이 많이 들 텐데 이게 싸요.">-(으)ㄹ 텐데</button>
+          <button class="gtag" data-hint="어제까지 잘 쓰던 물건이라서 괜찮아요.">-던</button>
         </div>
       </div>
 
       <div id="c-con-panel" style="display:none;">
-        <label style="display:block; font-size:0.84rem; font-weight:800; color:var(--rose); margin-bottom:5px;">👎 반대 이유 (왜 사면 안 돼요?)</label>
+        <label style="display:block; font-size:0.84rem; font-weight:800; color:var(--rose); margin-bottom:5px;">👎 반대 이유</label>
         <div class="grammar-tags">
-          <button class="gtag" onclick="insertHint('수리 비용이 많이 들 텐데 너무 비싸요.')">-(으)ㄹ 텐데</button>
-          <button class="gtag" onclick="insertHint('다른 부품도 고장 났을지도 몰라요.')">-(으)ㄹ지도 몰라요</button>
-          <button class="gtag" onclick="insertHint('배수구가 막혀서(전화가 끊겨서) 불편할 거예요.')">피동사</button>
+          <button class="gtag" data-hint="수리 비용이 많이 들 텐데 너무 비싸요.">-(으)ㄹ 텐데</button>
+          <button class="gtag" data-hint="다른 부품도 고장 났을지도 몰라요.">-(으)ㄹ지도 몰라요</button>
+          <button class="gtag" data-hint="배수구가 막혀서(전화가 끊겨서) 불편할 거예요.">피동사</button>
         </div>
       </div>
 
-      <textarea class="input" id="c-bid-reason" rows="2" placeholder="이유를 짧게 쓰거나 위 힌트를 눌러 보세요!" style="width:100%; margin-bottom:12px;"></textarea>
-      <button class="btn btn-amber" id="c-bid-btn" style="width:100%; padding:14px; font-size:1.05rem;" onclick="submitClientOpinion()">✋ 제출하기!</button>
+      <textarea class="input" id="c-bid-reason" rows="2" placeholder="이유를 짧게 쓰거나 위 힌트를 누르세요." style="width:100%; margin-bottom:12px;"></textarea>
+      <button class="btn btn-amber" id="c-bid-btn" style="width:100%; padding:14px; font-size:1.05rem;">✋ 제출하기!</button>
       <div id="c-bid-msg" style="margin-top:8px; font-size:0.84rem; font-weight:800; text-align:center;"></div>
     </div>
   </div>
 </div>
 
-<!-- ==================== FINAL RESULTS MODAL ==================== -->
-<div class="modal-bg" id="results-modal" onclick="if(event.target===this) closeResults()">
+<!-- 최종 결과 모달 -->
+<div class="modal-bg" id="results-modal">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h2 style="font-size:1.3rem; font-weight:900; color:var(--green-deep);">🎉 반전 수리비 공개 & 최종 우승 팀</h2>
-      <button class="btn btn-outline btn-sm" onclick="closeResults()">닫기 ✕</button>
+      <h2 style="font-size:1.3rem; font-weight:900; color:var(--green-deep);">🎉 반전 수리비 공개 & 우승 팀</h2>
+      <button class="btn btn-outline btn-sm" id="btn-close-modal">닫기 ✕</button>
     </div>
     <div id="results-body"></div>
   </div>
 </div>
 
+<!-- QR 확대 모달 -->
+<div class="modal-bg" id="qr-modal">
+  <div class="modal" style="max-width:360px; text-align:center;">
+    <h2 style="font-size:1.15rem; font-weight:900; color:var(--green-deep); margin-bottom:14px;">📱 스마트폰으로 스캔하세요</h2>
+    <div id="qrcode-big" style="display:inline-block; background:#fff; padding:12px; border-radius:14px; border:2px solid var(--border); margin-bottom:14px;"></div>
+    <div><button class="btn btn-primary" id="btn-close-qr" style="width:100%;">닫기</button></div>
+  </div>
+</div>
+
+<div class="footer-credit">Developed by 최지현</div>
+
 <script>
 const ITEMS = [
   {
-    id: 0, tag: "매물 1", emoji: "💻", name: "노트북",
+    id: 0, tag: '매물 1', emoji: '💻', name: '노트북',
     newPrice: 100, startPrice: 15,
     lines: [
-      "• 제가 1년 동안 학교에서 자주 쓰던 노트북이에요.",
-      "• 화면도 크고 가벼워요.",
-      "• 그런데 자판에 커피를 조금 쏟아서 키 두 개가 잘 안 돼요."
+      '• 제가 1년 동안 학교에서 자주 쓰던 노트북이에요.',
+      '• 화면도 크고 가벼워요.',
+      '• 그런데 자판에 커피를 조금 쏟아서 키 두 개가 잘 안 돼요.'
     ],
-    repairCost: 3, repairBadge: "수리비 3만 원 (대박!)",
-    repairNote: "간단한 자판 청소만 하면 돼서 비용이 3만 원밖에 안 들었어요!"
+    repairCost: 3, repairBadge: '수리비 3만 원 (대박!)',
+    repairNote: '간단한 자판 청소만 하면 돼서 비용이 3만 원밖에 안 들었어요!'
   },
   {
-    id: 1, tag: "매물 2", emoji: "📱", name: "휴대전화",
+    id: 1, tag: '매물 2', emoji: '📱', name: '휴대전화',
     newPrice: 80, startPrice: 10,
     lines: [
-      "• 어제까지 잘 쓰던 휴대전화예요.",
-      "• 그런데 바닥에 떨어뜨려서 액정이 조금 깨졌어요.",
-      "• 통화할 때 가끔 전화가 끊기기도 해요."
+      '• 어제까지 잘 쓰던 휴대전화예요.',
+      '• 그런데 바닥에 떨어뜨려서 액정이 조금 깨졌어요.',
+      '• 통화할 때 가끔 전화가 끊기기도 해요.'
     ],
-    repairCost: 35, repairBadge: "수리비 35만 원 (함정!)",
-    repairNote: "액정하고 안쪽 부품을 다 바꿔야 해서 비용이 35만 원이나 들었어요!"
+    repairCost: 35, repairBadge: '수리비 35만 원 (함정!)',
+    repairNote: '액정하고 안쪽 부품을 다 바꿔야 해서 비용이 35만 원이나 들었어요!'
   },
   {
-    id: 2, tag: "매물 3", emoji: "🧺", name: "세탁기",
+    id: 2, tag: '매물 3', emoji: '🧺', name: '세탁기',
     newPrice: 60, startPrice: 8,
     lines: [
-      "• 원룸에서 2년 동안 쓰던 세탁기예요.",
-      "• 빨래는 잘 되는데 돌릴 때마다 시끄러운 소리가 나요.",
-      "• 그리고 가끔 배수가 안 돼요."
+      '• 원룸에서 2년 동안 쓰던 세탁기예요.',
+      '• 빨래는 잘 되는데 돌릴 때마다 시끄러운 소리가 나요.',
+      '• 그리고 가끔 배수가 안 돼요.'
     ],
-    repairCost: 20, repairBadge: "수리비 20만 원 (주의!)",
-    repairNote: "배수구가 심하게 막혀서 수리 기사님이 오셔서 고치셨어요. 20만 원 들었어요."
+    repairCost: 20, repairBadge: '수리비 20만 원 (주의!)',
+    repairNote: '배수구가 심하게 막혀서 수리 기사님이 오셔서 고치셨어요. 20만 원 들었어요.'
   },
   {
-    id: 3, tag: "매물 4", emoji: "🖨️", name: "프린터",
+    id: 3, tag: '매물 4', emoji: '🖨️', name: '프린터',
     newPrice: 25, startPrice: 3,
     lines: [
-      "• 과제할 때 매일 쓰던 프린터예요.",
-      "• 인쇄가 아주 빨리 돼요.",
-      "• 그런데 가끔 안에 종이가 걸려서 찢어질 때가 있어요."
+      '• 과제할 때 매일 쓰던 프린터예요.',
+      '• 인쇄가 아주 빨리 돼요.',
+      '• 그런데 가끔 안에 종이가 걸려서 찢어질 때가 있어요.'
     ],
-    repairCost: 0, repairBadge: "수리비 0원 (초대박!)",
-    repairNote: "안에 걸린 작은 종이 조각만 빼니까 바로 잘 작동했어요! 무료!"
+    repairCost: 0, repairBadge: '수리비 0원 (초대박!)',
+    repairNote: '안에 걸린 작은 종이 조각만 빼니까 바로 잘 작동했어요! 무료!'
   },
   {
-    id: 4, tag: "매물 5", emoji: "🧹", name: "진공청소기",
+    id: 4, tag: '매물 5', emoji: '🧹', name: '진공청소기',
     newPrice: 40, startPrice: 7,
     lines: [
-      "• 집에서 자주 쓰던 청소기예요.",
-      "• 디자인이 예쁘고 가벼워요.",
-      "• 그런데 충전이 잘 안 되고 먼지통이 조금 낡았어요."
+      '• 집에서 자주 쓰던 청소기예요.',
+      '• 디자인이 예쁘고 가벼워요.',
+      '• 그런데 충전이 잘 안 되고 먼지통이 조금 낡았어요.'
     ],
-    repairCost: 5, repairBadge: "수리비 5만 원 (이득!)",
-    repairNote: "새 배터리만 사서 끼우니까 아주 잘 작동해요! 배터리 5만 원만 들었어요."
+    repairCost: 5, repairBadge: '수리비 5만 원 (이득!)',
+    repairNote: '새 배터리만 사서 끼우니까 아주 잘 작동해요! 배터리 5만 원만 들었어요.'
   },
   {
-    id: 5, tag: "매물 6", emoji: "📺", name: "TV (텔레비전)",
+    id: 5, tag: '매물 6', emoji: '📺', name: 'TV (텔레비전)',
     newPrice: 70, startPrice: 12,
     lines: [
-      "• 거실에서 보던 큰 TV예요.",
-      "• 화질이 아주 좋아요.",
-      "• 그런데 어제부터 화면이 조금 떨리고 가끔 소리가 안 나와요."
+      '• 거실에서 보던 큰 TV예요.',
+      '• 화질이 아주 좋아요.',
+      '• 그런데 어제부터 화면이 조금 떨리고 가끔 소리가 안 나와요.'
     ],
-    repairCost: 30, repairBadge: "수리비 30만 원 (함정!)",
-    repairNote: "화면 부품이 고장 나서 수리 기간도 2주 걸리고 비용이 30만 원이나 들었어요!"
+    repairCost: 30, repairBadge: '수리비 30만 원 (함정!)',
+    repairNote: '화면 부품이 고장 나서 수리 기간도 2주 걸리고 비용이 30만 원이나 들었어요!'
   }
 ];
 
-const INITIAL_BUDGET = 50;
-const STORE_KEY = 'skku7_auction_v4_state';
-const ROOM_KEY = 'skku7_auction_v4_room';
-const MQTT_BROKERS = [
-  'wss://broker.emqx.io:8084/mqtt',
-  'wss://mqtt.eclipseprojects.io:443/mqtt',
-  'wss://broker.hivemq.com:8884/mqtt'
-];
+const INITIAL_MODE = "<?= initialMode ?>";
+const APP_URL = "<?= appUrl ?>";
+let state = <?!= initialStateJson ?>;
 
-let state = {
-  currentIdx: 0,
-  teams: {},
-  pending: {},
-  bids: {},
-  sold: {},
-  logs: [],
-  flashSeq: 0,
-  flashMsg: ''
-};
-
-const params = new URLSearchParams(location.search);
-const joinRoomCode = params.get('room');
-const joinBrokerIdx = Number(params.get('b') || 0);
-let mqttClient = null;
-let activeBrokerIdx = 0;
-let roomCode = '';
-let clientId = 'c_' + Math.random().toString(36).slice(2, 10);
-let myTeamName = '';
+let isHost = INITIAL_MODE !== 'student';
+let pickedTeamId = '';
+let myTeamId = '';
 let myRole = '';
-let pickedTeam = '';
-let lastClientFlashSeq = 0;
-let syncTimer = null;
+let lastFlashSeq = state.flashSeq || 0;
+let lastItemIdx = state.currentIdx || 0;
+let pollInFlight = false;
+let isEditingTeam = false;
+let lastRenderedTeamSig = '';
 
-function saveHostLocal() {
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(state));
-    localStorage.setItem(ROOM_KEY, roomCode);
-  } catch (e) {}
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
 
-function loadHostLocal() {
-  try {
-    const saved = localStorage.getItem(STORE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed && typeof parsed === 'object' && parsed.teams) state = parsed;
-    }
-    const savedRoom = localStorage.getItem(ROOM_KEY);
-    if (savedRoom && /^\d{6}$/.test(savedRoom)) roomCode = savedRoom;
-  } catch (e) {}
+function getTeamById(tid) {
+  return (state.teams || []).find(t => t.id === tid) || null;
 }
 
-function connectMQTT(brokerIdx, allowFallback, onConnected) {
-  const idx = brokerIdx % MQTT_BROKERS.length;
-  const url = MQTT_BROKERS[idx];
-  const client = mqtt.connect(url, {
-    clientId: 'skku7_' + Math.random().toString(36).slice(2, 10),
-    clean: true,
-    connectTimeout: 4500,
-    reconnectPeriod: 2000
-  });
-  let connectedOnce = false;
-  const fallbackTimer = setTimeout(() => {
-    if (!connectedOnce && allowFallback && idx + 1 < MQTT_BROKERS.length) {
-      try { client.end(true); } catch (e) {}
-      connectMQTT(idx + 1, true, onConnected);
-    }
-  }, 4500);
-
-  client.on('connect', () => {
-    connectedOnce = true;
-    clearTimeout(fallbackTimer);
-    mqttClient = client;
-    activeBrokerIdx = idx;
-    onConnected(client, idx);
-  });
+function getStudentUrl() {
+  const base = APP_URL || location.href.split('?')[0];
+  return base + (base.includes('?') ? '&' : '?') + 'mode=student';
 }
 
-function renderHostQR() {
-  const qrEl = document.getElementById('qrcode');
-  qrEl.innerHTML = '';
-  const joinUrl = location.href.split('?')[0] + '?room=' + roomCode + '&b=' + activeBrokerIdx;
-  new QRCode(qrEl, {
-    text: joinUrl, width: 112, height: 112, colorDark: "#1E5645", colorLight: "#ffffff"
-  });
-}
+/* ==================== 초기화 ==================== */
+function init() {
+  if (isHost) {
+    document.getElementById('host-view').style.display = 'grid';
+    document.getElementById('client-view').style.display = 'none';
+    document.getElementById('host-hdr-actions').style.display = 'flex';
+    document.getElementById('mode-pill').textContent = '교사 화면';
 
-if (joinRoomCode) {
-  document.getElementById('host-view').style.display = 'none';
-  document.getElementById('host-hdr-actions').style.display = 'none';
-  document.getElementById('client-view').style.display = 'block';
-  document.getElementById('mode-pill').textContent = '팀 입찰 화면';
-  initClient(joinRoomCode, joinBrokerIdx);
-} else {
-  initHost();
-}
-
-/* ==================== HOST LOGIC ==================== */
-function initHost() {
-  loadHostLocal();
-  if (!roomCode) {
-    roomCode = String(Math.floor(100000 + Math.random() * 900000));
-    saveHostLocal();
-  }
-  document.getElementById('room-code-display').textContent = roomCode;
-  renderHostQR();
-  renderHost();
-
-  connectMQTT(0, true, (client, idx) => {
-    document.getElementById('conn-status').style.color = 'var(--green-mid)';
-    document.getElementById('conn-status').textContent = '🟢 실시간 동기화 연결됨';
-    if (idx !== 0) renderHostQR();
-    client.subscribe(`skku7/auc/${roomCode}/action`);
-    broadcastState();
-
-    client.on('message', (topic, payload) => {
-      if (topic === `skku7/auc/${roomCode}/action`) {
-        try {
-          const data = JSON.parse(payload.toString());
-          handleHostMessage(data);
-        } catch (e) {}
-      }
+    const qrEl = document.getElementById('qrcode');
+    qrEl.innerHTML = '';
+    new QRCode(qrEl, {
+      text: getStudentUrl(),
+      width: 120,
+      height: 120,
+      colorDark: '#1E5645',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
     });
+    qrEl.addEventListener('click', openBigQR);
+
+    const newInput = document.getElementById('new-team-name');
+    newInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addTeamHandler(); }
+    });
+    renderHost(true);
+  } else {
+    document.getElementById('host-view').style.display = 'none';
+    document.getElementById('client-view').style.display = 'block';
+    document.getElementById('host-hdr-actions').style.display = 'none';
+    document.getElementById('mode-pill').textContent = '팀 입찰 화면';
+    renderClientTeamPicker();
+  }
+
+  document.getElementById('btn-close-modal').addEventListener('click', closeResults);
+  document.getElementById('results-modal').addEventListener('click', e => { if (e.target.id === 'results-modal') closeResults(); });
+  document.getElementById('btn-close-qr').addEventListener('click', closeBigQR);
+  document.getElementById('qr-modal').addEventListener('click', e => { if (e.target.id === 'qr-modal') closeBigQR(); });
+
+  document.querySelectorAll('.role-btn').forEach(btn => {
+    btn.addEventListener('click', () => pickRole(btn.dataset.role));
   });
+  document.getElementById('btn-enter-room').addEventListener('click', enterClientBidRoom);
+  document.getElementById('btn-switch-role').addEventListener('click', switchMyRole);
+  document.querySelectorAll('.qbid-btn').forEach(btn => {
+    btn.addEventListener('click', () => bumpBid(Number(btn.dataset.bump)));
+  });
+  document.querySelectorAll('.gtag').forEach(btn => {
+    btn.addEventListener('click', () => { document.getElementById('c-bid-reason').value = btn.dataset.hint; });
+  });
+  document.getElementById('c-bid-btn').addEventListener('click', submitClientOpinion);
+
+  setInterval(() => syncNow(false), 2500);
 }
 
-function broadcastState() {
-  saveHostLocal();
-  if (!mqttClient || !mqttClient.connected) return;
-  mqttClient.publish(`skku7/auc/${roomCode}/state`, JSON.stringify(state), { retain: true, qos: 0 });
+function openBigQR() {
+  const big = document.getElementById('qrcode-big');
+  big.innerHTML = '';
+  new QRCode(big, {
+    text: getStudentUrl(),
+    width: 260,
+    height: 260,
+    colorDark: '#1E5645',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+  document.getElementById('qr-modal').classList.add('open');
 }
+function closeBigQR() { document.getElementById('qr-modal').classList.remove('open'); }
 
-function sendReply(targetClientId, obj) {
-  if (!mqttClient || !mqttClient.connected || !targetClientId) return;
-  mqttClient.publish(`skku7/auc/${roomCode}/reply/${targetClientId}`, JSON.stringify(obj), { qos: 0 });
-}
+function applyNewState(newState) {
+  const prevSeq = lastFlashSeq;
+  const prevItemIdx = lastItemIdx;
+  state = newState;
 
-function addTeamByTeacher() {
-  const input = document.getElementById('new-team-name');
-  const name = input.value.trim();
-  if (!name) return;
-  if (state.teams[name]) return alert('이미 같은 이름의 팀이 있습니다.');
-  state.teams[name] = { budget: INITIAL_BUDGET, won: [] };
-  input.value = '';
-  showFlash(`✅ [${name}] 팀 등록 완료!`);
-  renderHost();
-  broadcastState();
-}
-
-function deleteTeam(name) {
-  if (!confirm(`'${name}' 팀을 삭제할까요?`)) return;
-  delete state.teams[name];
-  renderHost();
-  broadcastState();
-}
-
-function handleHostMessage(data) {
-  if (data.type === 'REQUEST_STATE') {
-    broadcastState();
-    return;
+  if (state.flashSeq > prevSeq && state.flashMsg) {
+    lastFlashSeq = state.flashSeq;
+    triggerFlashEffect(state.flashMsg);
+  } else if (state.flashSeq > lastFlashSeq) {
+    lastFlashSeq = state.flashSeq;
   }
-  if (data.type === 'SUBMIT_OPINION') {
-    const item = ITEMS[state.currentIdx];
-    if (state.sold[item.id]) {
-      sendReply(data.clientId, { type: 'ERR', msg: '이미 낙찰된 물건이에요!' });
-      return;
-    }
-    const tName = data.team;
-    if (!state.teams[tName]) {
-      sendReply(data.clientId, { type: 'ERR', msg: '등록되지 않은 팀입니다.' });
-      return;
-    }
-    if (!state.pending[item.id]) state.pending[item.id] = {};
-    if (!state.pending[item.id][tName]) state.pending[item.id][tName] = { pro: null, con: null };
 
-    const entry = state.pending[item.id][tName];
-    if (data.role === 'pro') {
-      const price = Number(data.price);
-      const curBid = state.bids[item.id];
-      const minReq = curBid ? curBid.price + 1 : item.startPrice;
-      if (!price || price < minReq) {
-        sendReply(data.clientId, { type: 'ERR', msg: `${minReq}만 원 이상으로 입력해야 해요!` });
-        return;
-      }
-      if (price > state.teams[tName].budget) {
-        sendReply(data.clientId, { type: 'ERR', msg: `남은 돈(${state.teams[tName].budget}만 원)보다 클 수 없어요!` });
-        return;
-      }
-      entry.pro = { price, reason: (data.reason || '').trim() };
-      sendReply(data.clientId, { type: 'OK', msg: entry.con ? `✅ 찬성+반대 완료! ${price}만 원 입찰!` : `👍 찬성(${price}만 원) 제출! 반대 팀원 대기 중...` });
-    } else {
-      entry.con = { reason: (data.reason || '').trim() };
-      sendReply(data.clientId, { type: 'OK', msg: entry.pro ? `✅ 찬성+반대 완료! 입찰 반영됨!` : `👎 반대 이유 제출! 찬성 팀원 입찰 대기 중...` });
+  if (state.currentIdx !== prevItemIdx) {
+    lastItemIdx = state.currentIdx;
+    if (!isHost && myTeamId) {
+      document.getElementById('c-bid-reason').value = '';
+      document.getElementById('c-bid-amount').value = '';
+      setClientBidMsg('', 'var(--green-mid)');
     }
+  }
 
-    if (entry.pro && entry.con) {
-      const curBid = state.bids[item.id];
-      const minReq = curBid ? curBid.price + 1 : item.startPrice;
-      if (entry.pro.price >= minReq && entry.pro.price <= state.teams[tName].budget) {
-        state.bids[item.id] = {
-          team: tName,
-          price: entry.pro.price,
-          proReason: entry.pro.reason,
-          conReason: entry.con.reason
-        };
-        state.logs.unshift({
-          time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-          item: item.name, team: tName, price: entry.pro.price,
-          proReason: entry.pro.reason, conReason: entry.con.reason
-        });
-        state.flashSeq++;
-        state.flashMsg = `⚡ [${tName}] ${entry.pro.price}만 원 입찰 완료!`;
-        triggerHostFlash(state.flashMsg);
-      } else {
-        sendReply(data.clientId, { type: 'ERR', msg: `다른 팀이 더 높은 금액을 불렀어요! 찬성 팀원이 ${minReq}만 원 이상으로 다시 입력해 주세요.` });
-      }
-    }
-    renderHost();
-    broadcastState();
+  if (isHost) {
+    renderHost(false);
+  } else {
+    if (myTeamId) renderClient();
+    else renderClientTeamPicker();
   }
 }
 
-function triggerHostFlash(msg) {
-  showFlash(msg);
-  const stage = document.getElementById('host-bid-stage');
-  stage.classList.remove('flash-dark');
-  void stage.offsetWidth;
-  stage.classList.add('flash-dark');
+function syncNow(forceRefresh) {
+  if (pollInFlight) return;
+  if (isHost && isEditingTeam && !forceRefresh) return;
+  pollInFlight = true;
+  google.script.run
+    .withSuccessHandler(res => {
+      pollInFlight = false;
+      if (isHost) {
+        const st = document.getElementById('conn-status');
+        st.style.color = 'var(--green-mid)';
+        st.textContent = '🟢 실시간 동기화 중';
+      }
+      if (res) applyNewState(res);
+      if (forceRefresh) showFlash('🔄 시트 최신 상태를 불러왔습니다!');
+    })
+    .withFailureHandler(() => {
+      pollInFlight = false;
+      if (isHost) {
+        const st = document.getElementById('conn-status');
+        st.style.color = 'var(--rose)';
+        st.textContent = '🔴 연결 재시도 중...';
+      }
+    })
+    .getState(!!forceRefresh);
 }
 
-function cancelCurrentBid() {
-  const item = ITEMS[state.currentIdx];
-  if (state.sold[item.id]) return alert('이미 낙찰 확정된 물건입니다.');
-  delete state.bids[item.id];
-  delete state.pending[item.id];
-  renderHost();
-  broadcastState();
+/* ==================== 교사 화면 ==================== */
+function copyStudentUrl() {
+  const url = getStudentUrl();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => showFlash('🔗 학생 입장 링크 복사 완료!'));
+  } else {
+    prompt('아래 학생 입장 링크를 복사하세요:', url);
+  }
 }
 
-function confirmSale() {
-  const item = ITEMS[state.currentIdx];
-  if (state.sold[item.id]) return;
-  const bid = state.bids[item.id];
-  if (!bid) return alert('아직 찬성·반대 모두 완료된 입찰 팀이 없습니다.');
-  state.sold[item.id] = { ...bid };
-  state.teams[bid.team].budget -= bid.price;
-  state.teams[bid.team].won.push({ itemId: item.id, price: bid.price });
-  state.flashSeq++;
-  state.flashMsg = `🔨 [${bid.team}] ${item.name} ${bid.price}만 원 낙찰!`;
-  triggerHostFlash(state.flashMsg);
-  renderHost();
-  broadcastState();
-}
+function renderHost(forceTeams) {
+  const item = ITEMS[state.currentIdx] || ITEMS[0];
+  const curBid = state.bids[String(item.id)];
+  const isSold = !!state.sold[String(item.id)];
 
-function selectItem(idx) { state.currentIdx = idx; renderHost(); broadcastState(); }
-function prevItem() { selectItem((state.currentIdx - 1 + ITEMS.length) % ITEMS.length); }
-function nextItem() { selectItem((state.currentIdx + 1) % ITEMS.length); }
-
-function resetAuction() {
-  if (!confirm('모든 입찰 기록과 팀 예산을 초기화할까요? (등록한 팀 이름은 유지됩니다)')) return;
-  Object.keys(state.teams).forEach(k => { state.teams[k] = { budget: INITIAL_BUDGET, won: [] }; });
-  state.bids = {};
-  state.pending = {};
-  state.sold = {};
-  state.logs = [];
-  state.currentIdx = 0;
-  renderHost();
-  broadcastState();
-}
-
-function renderHost() {
-  const item = ITEMS[state.currentIdx];
-  const curBid = state.bids[item.id];
-  const isSold = !!state.sold[item.id];
-
-  document.getElementById('item-nav').innerHTML = ITEMS.map((it, i) => `
-    <button class="item-tab ${i === state.currentIdx ? 'active' : ''} ${state.sold[it.id] ? 'sold' : ''}" onclick="selectItem(${i})">
-      ${it.emoji} ${it.name}${state.sold[it.id] ? ' ✓' : ''}
+  const navEl = document.getElementById('item-nav');
+  navEl.innerHTML = ITEMS.map((it, i) => `
+    <button class="item-tab ${i === state.currentIdx ? 'active' : ''} ${state.sold[String(it.id)] ? 'sold' : ''}" data-idx="${i}">
+      ${it.emoji} ${escapeHtml(it.name)}${state.sold[String(it.id)] ? ' ✓' : ''}
     </button>
   `).join('');
+  navEl.querySelectorAll('.item-tab').forEach(b => b.addEventListener('click', () => changeItemHandler(Number(b.dataset.idx))));
 
   document.getElementById('item-hero').innerHTML = `
     <div class="item-name-row">
       <div class="item-emoji">${item.emoji}</div>
       <div>
-        <div style="font-size:0.82rem; font-weight:800; color:var(--green-mid);">${item.tag} ${isSold ? '· 🔨 낙찰 완료' : '· 경매 진행 중'}</div>
-        <div class="item-name">${item.name}</div>
+        <div style="font-size:0.82rem; font-weight:800; color:var(--green-mid);">${escapeHtml(item.tag)} ${isSold ? '· 🔨 낙찰 완료' : '· 경매 진행 중'}</div>
+        <div class="item-name">${escapeHtml(item.name)}</div>
         <div class="item-prices">새 제품 가격: ${item.newPrice}만 원 &nbsp;|&nbsp; <span style="color:var(--rose);">시작가: ${item.startPrice}만 원</span></div>
       </div>
     </div>
     <ul class="item-desc-list">
-      ${item.lines.map(l => `<li>${l}</li>`).join('')}
+      ${item.lines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}
     </ul>
   `;
 
-  document.getElementById('cur-bid-team').textContent = curBid ? `👑 ${curBid.team}` : '아직 입찰 팀 없음';
+  document.getElementById('cur-bid-team').textContent = curBid ? `👑 ${curBid.teamName}` : '아직 입찰 팀 없음';
   document.getElementById('cur-bid-price').textContent = curBid ? `${curBid.price}만 원` : `시작가 ${item.startPrice}만 원`;
-  document.getElementById('cur-bid-pro').innerHTML = curBid
-    ? `<strong>👍 찬성 이유:</strong> ${curBid.proReason || '(직접 말하기)'}`
-    : `<strong>👍 찬성 이유:</strong> 대기 중...`;
-  document.getElementById('cur-bid-con').innerHTML = curBid
-    ? `<strong>👎 반대 이유:</strong> ${curBid.conReason || '(직접 말하기)'}`
-    : `<strong>👎 반대 이유:</strong> 대기 중...`;
+  document.getElementById('cur-bid-pro').innerHTML = `<strong>👍 찬성 이유:</strong> ${curBid ? escapeHtml(curBid.proReason || '(직접 말하기)') : '대기 중...'}`;
+  document.getElementById('cur-bid-con').innerHTML = `<strong>👎 반대 이유:</strong> ${curBid ? escapeHtml(curBid.conReason || '(직접 말하기)') : '대기 중...'}`;
 
   const btnSell = document.getElementById('btn-sell');
   btnSell.disabled = isSold;
   btnSell.textContent = isSold ? '✅ 낙찰 완료' : '🔨 낙찰 확정!';
 
-  const pendMap = state.pending[item.id] || {};
-  const tNames = Object.keys(state.teams);
-  const pEl = document.getElementById('pending-list');
-  if (!tNames.length) {
-    pEl.innerHTML = `<div style="font-size:0.82rem; color:var(--muted);">오른쪽에서 먼저 팀 이름을 등록해 주세요.</div>`;
-  } else {
-    pEl.innerHTML = tNames.map(tn => {
-      const e = pendMap[tn] || { pro: null, con: null };
-      const both = !!(e.pro && e.con);
-      return `
-        <div class="pending-row ${both ? 'ready' : ''}">
-          <strong>${tn}</strong>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <span class="badge ${e.pro ? 'badge-ok' : 'badge-wait'}">${e.pro ? `👍 찬성 ${e.pro.price}만 완료` : '👍 찬성 대기'}</span>
-            <span class="badge ${e.con ? 'badge-ok' : 'badge-wait'}">${e.con ? '👎 반대 완료' : '👎 반대 대기'}</span>
-          </div>
+  const pendMap = state.pending[String(item.id)] || {};
+  const teams = state.teams || [];
+  document.getElementById('pending-list').innerHTML = teams.map(t => {
+    const e = pendMap[t.id] || { pro: null, con: null };
+    const both = !!(e.pro && e.con);
+    return `
+      <div class="pending-row ${both ? 'ready' : ''}">
+        <strong>${escapeHtml(t.name)}</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span class="badge ${e.pro ? 'badge-ok' : 'badge-wait'}">${e.pro ? `👍 찬성 ${e.pro.price}만` : '👍 찬성 대기'}</span>
+          <span class="badge ${e.con ? 'badge-ok' : 'badge-wait'}">${e.con ? '👎 반대 완료' : '👎 반대 대기'}</span>
         </div>
-      `;
-    }).join('');
-  }
+      </div>
+    `;
+  }).join('');
 
-  document.getElementById('team-count').textContent = `${tNames.length}팀`;
-  const tWrap = document.getElementById('team-list');
-  if (!tNames.length) {
-    tWrap.innerHTML = `<div style="grid-column:1/-1; font-size:0.82rem; color:var(--muted); text-align:center; padding:8px;">팀 이름을 입력하고 [➕ 팀 추가]를 누르세요.</div>`;
-  } else {
-    tWrap.innerHTML = tNames.map(tn => {
-      const t = state.teams[tn];
-      const leading = curBid && curBid.team === tn;
-      return `
-        <div class="team-chip ${leading ? 'leading' : ''}">
-          <button class="team-del" onclick="deleteTeam('${tn}')" title="삭제">✕</button>
-          <div class="team-chip-name">${leading ? '👑 ' : ''}${tn}</div>
-          <div class="team-chip-meta">남은 돈: ${t.budget}만 원 · 낙찰 ${t.won.length}개</div>
-        </div>
-      `;
-    }).join('');
+  const teamSig = JSON.stringify({ teams, lead: curBid ? curBid.teamId : '' });
+  document.getElementById('team-count').textContent = `${teams.length}팀`;
+  if (forceTeams || (!isEditingTeam && teamSig !== lastRenderedTeamSig)) {
+    lastRenderedTeamSig = teamSig;
+    const listEl = document.getElementById('team-list');
+    listEl.innerHTML = '';
+    teams.forEach(t => {
+      const row = document.createElement('div');
+      row.className = 'team-row' + (curBid && curBid.teamId === t.id ? ' leading' : '');
+
+      const left = document.createElement('div');
+      left.style.display = 'flex';
+      left.style.alignItems = 'center';
+      left.style.gap = '4px';
+      left.style.flex = '1';
+
+      const inp = document.createElement('input');
+      inp.className = 'team-name-input';
+      inp.value = t.name;
+      inp.addEventListener('focus', () => { isEditingTeam = true; });
+      inp.addEventListener('blur', () => { setTimeout(() => { isEditingTeam = false; }, 180); });
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveBtn.click(); }
+      });
+
+      const saveBtn = document.createElement('button');
+      saveBtn.className = 'btn btn-outline btn-sm';
+      saveBtn.style.padding = '4px 8px';
+      saveBtn.style.fontSize = '0.74rem';
+      saveBtn.textContent = '저장';
+      saveBtn.addEventListener('click', () => renameTeamHandler(t.id, inp.value));
+
+      left.appendChild(inp);
+      left.appendChild(saveBtn);
+
+      const right = document.createElement('div');
+      right.style.display = 'flex';
+      right.style.alignItems = 'center';
+      right.style.gap = '6px';
+
+      const meta = document.createElement('span');
+      meta.className = 'team-meta';
+      meta.textContent = `${t.budget}만 · ${t.won.length}개`;
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn btn-sm';
+      delBtn.style.background = 'transparent';
+      delBtn.style.color = '#94A3B8';
+      delBtn.style.padding = '2px 5px';
+      delBtn.textContent = '✕';
+      delBtn.title = '삭제';
+      delBtn.addEventListener('click', () => deleteTeamHandler(t.id, t.name));
+
+      right.appendChild(meta);
+      right.appendChild(delBtn);
+      row.appendChild(left);
+      row.appendChild(right);
+      listEl.appendChild(row);
+    });
   }
 
   const logEl = document.getElementById('bid-log');
-  if (!state.logs.length) {
+  if (!state.logs || !state.logs.length) {
     logEl.innerHTML = `<div style="font-size:0.82rem; color:var(--muted); text-align:center; padding:10px;">아직 입찰 기록이 없습니다.</div>`;
   } else {
-    logEl.innerHTML = state.logs.slice(0, 20).map(l => `
+    logEl.innerHTML = state.logs.map(l => `
       <div class="log-item">
-        <span style="color:var(--muted); font-size:0.75rem;">[${l.time}]</span>
-        <strong>${l.team}</strong> → ${l.item} <strong>${l.price}만 원</strong>
-        <div style="font-size:0.78rem; color:var(--blue); margin-top:2px;">👍 ${l.proReason || '-'}</div>
-        <div style="font-size:0.78rem; color:var(--rose);">👎 ${l.conReason || '-'}</div>
+        <span style="color:var(--muted); font-size:0.74rem;">[${escapeHtml(l.time)}]</span>
+        <strong>${escapeHtml(l.teamName)}</strong> → ${escapeHtml(l.item)} <strong>${l.price}만 원</strong>
+        <div style="font-size:0.77rem; color:var(--blue); margin-top:2px;">👍 ${escapeHtml(l.proReason || '-')}</div>
+        <div style="font-size:0.77rem; color:var(--rose);">👎 ${escapeHtml(l.conReason || '-')}</div>
       </div>
     `).join('');
   }
 }
 
+function renameTeamHandler(teamId, newName) {
+  const clean = (newName || '').trim();
+  if (!clean) return alert('팀 이름을 입력해 주세요.');
+  isEditingTeam = false;
+  google.script.run
+    .withSuccessHandler(res => { showFlash(`✅ [${clean}] 저장 완료!`); applyNewState(res); renderHost(true); })
+    .withFailureHandler(err => alert(err.message || err))
+    .renameTeam(teamId, clean);
+}
+
+function addTeamHandler() {
+  const inp = document.getElementById('new-team-name');
+  const clean = inp.value.trim();
+  if (!clean) return;
+  google.script.run
+    .withSuccessHandler(res => { inp.value = ''; showFlash(`✅ [${clean}] 팀 추가 완료!`); applyNewState(res); renderHost(true); })
+    .withFailureHandler(err => alert(err.message || err))
+    .addTeam(clean);
+}
+
+function deleteTeamHandler(teamId, name) {
+  if (!confirm(`'${name}' 팀을 삭제할까요?`)) return;
+  google.script.run
+    .withSuccessHandler(res => { applyNewState(res); renderHost(true); })
+    .withFailureHandler(err => alert(err.message || err))
+    .deleteTeam(teamId);
+}
+
+function changeItemHandler(idx) {
+  google.script.run
+    .withSuccessHandler(res => applyNewState(res))
+    .withFailureHandler(err => alert(err.message || err))
+    .changeItem(idx);
+}
+function prevItem() { changeItemHandler((state.currentIdx - 1 + ITEMS.length) % ITEMS.length); }
+function nextItem() { changeItemHandler((state.currentIdx + 1) % ITEMS.length); }
+
+function cancelCurrentBid() {
+  google.script.run
+    .withSuccessHandler(res => { showFlash('↩ 이번 매물 입찰이 취소되었습니다.'); applyNewState(res); })
+    .withFailureHandler(err => alert(err.message || err))
+    .cancelCurrentBid();
+}
+
+function confirmSale() {
+  google.script.run
+    .withSuccessHandler(res => applyNewState(res))
+    .withFailureHandler(err => alert(err.message || err))
+    .confirmSale();
+}
+
+function resetAuction() {
+  if (!confirm('입찰 기록과 팀 예산을 초기화할까요? (변경한 팀 이름은 유지됩니다)')) return;
+  google.script.run
+    .withSuccessHandler(res => { showFlash('🔄 경매 초기화 완료!'); applyNewState(res); renderHost(true); })
+    .withFailureHandler(err => alert(err.message || err))
+    .resetAuction();
+}
+
 function openFinalResults() {
   const itemRows = ITEMS.map(it => {
-    const s = state.sold[it.id];
+    const s = state.sold[String(it.id)];
     const profit = s ? (it.newPrice - (s.price + it.repairCost)) : '-';
     return `
       <tr>
-        <td><strong>${it.emoji} ${it.name}</strong><br/><span style="font-size:0.76rem; color:var(--muted);">새 제품 ${it.newPrice}만</span></td>
-        <td>${s ? `<strong>${s.team}</strong><br/>${s.price}만 원` : '유찰'}</td>
-        <td style="font-weight:800; color:${it.repairCost >= 20 ? 'var(--rose)' : 'var(--green-deep)'};">${it.repairBadge}</td>
-        <td style="text-align:left; font-size:0.8rem;">${it.repairNote}</td>
+        <td><strong>${it.emoji} ${escapeHtml(it.name)}</strong><br/><span style="font-size:0.75rem; color:var(--muted);">새 제품 ${it.newPrice}만</span></td>
+        <td>${s ? `<strong>${escapeHtml(s.teamName)}</strong><br/>${s.price}만 원` : '유찰'}</td>
+        <td style="font-weight:800; color:${it.repairCost >= 20 ? 'var(--rose)' : 'var(--green-deep)'};">${escapeHtml(it.repairBadge)}</td>
+        <td style="text-align:left; font-size:0.8rem;">${escapeHtml(it.repairNote)}</td>
         <td><strong>${s ? (profit >= 0 ? `+${profit}만 원` : `${profit}만 원`) : '-'}</strong></td>
       </tr>
     `;
   }).join('');
 
-  const ranking = Object.keys(state.teams).map(tn => {
-    const t = state.teams[tn];
+  const ranking = (state.teams || []).map(t => {
     let totalSaved = 0;
-    t.won.forEach(w => {
+    (t.won || []).forEach(w => {
       const it = ITEMS[w.itemId];
-      totalSaved += (it.newPrice - (w.price + it.repairCost));
+      if (it) totalSaved += (it.newPrice - (w.price + it.repairCost));
     });
-    return { team: tn, count: t.won.length, totalSaved, budgetLeft: t.budget };
-  }).sort((a, b) => b.totalSaved - a.totalSaved);
+    return { name: t.name, count: (t.won || []).length, totalSaved, budgetLeft: t.budget };
+  }).sort((a, b) => b.totalSaved - a.totalSaved || b.budgetLeft - a.budgetLeft);
 
   const rankHtml = ranking.length ? `
     <div style="background:var(--amber-soft); border:2px solid var(--amber); border-radius:14px; padding:14px; margin-bottom:14px;">
-      <div style="font-size:1.08rem; font-weight:900; color:#92400E; margin-bottom:6px;">🏆 최종 우승: ${ranking[0].team} (총 ${ranking[0].totalSaved >= 0 ? '+' : ''}${ranking[0].totalSaved}만 원 이득!)</div>
-      ${ranking.map((r, i) => `<div style="font-size:0.86rem; font-weight:700;">${i+1}위. ${r.team} — 낙찰 ${r.count}개 / 아낀 돈: ${r.totalSaved >= 0 ? '+' : ''}${r.totalSaved}만 원 (남은 돈 ${r.budgetLeft}만 원)</div>`).join('')}
+      <div style="font-size:1.08rem; font-weight:900; color:#92400E; margin-bottom:6px;">
+        🏆 최종 우승: ${escapeHtml(ranking[0].name)} (${ranking[0].totalSaved >= 0 ? '+' : ''}${ranking[0].totalSaved}만 원 이득!)
+      </div>
+      ${ranking.map((r, i) => `<div style="font-size:0.85rem; font-weight:700;">${i+1}위. ${escapeHtml(r.name)} — 낙찰 ${r.count}개 / 아낀 돈: ${r.totalSaved >= 0 ? '+' : ''}${r.totalSaved}만 원 (남은 돈 ${r.budgetLeft}만 원)</div>`).join('')}
     </div>
   ` : '';
 
@@ -946,65 +928,22 @@ function openFinalResults() {
 }
 function closeResults() { document.getElementById('results-modal').classList.remove('open'); }
 
-/* ==================== CLIENT (MOBILE) LOGIC ==================== */
-function initClient(targetCode, targetBrokerIdx) {
-  roomCode = targetCode;
-  connectMQTT(targetBrokerIdx, false, client => {
-    const el = document.getElementById('client-join-msg');
-    el.style.color = 'var(--green-mid)';
-    el.textContent = '🟢 교실 화면과 연결 완료! 팀 목록 불러오는 중...';
-
-    client.subscribe(`skku7/auc/${roomCode}/state`);
-    client.subscribe(`skku7/auc/${roomCode}/reply/${clientId}`);
-
-    const reqState = () => {
-      if (client.connected) {
-        client.publish(`skku7/auc/${roomCode}/action`, JSON.stringify({ type: 'REQUEST_STATE', clientId }), { qos: 0 });
-      }
-    };
-    reqState();
-    syncTimer = setInterval(reqState, 2500);
-
-    client.on('message', (topic, payload) => {
-      try {
-        const data = JSON.parse(payload.toString());
-        if (topic === `skku7/auc/${roomCode}/state`) {
-          if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
-          el.textContent = '🟢 교실 화면과 동기화 완료! 팀을 선택하세요.';
-          const prevSeq = lastClientFlashSeq;
-          state = data;
-          renderClientTeamPicker();
-          if (myTeamName) {
-            renderClient();
-            if (state.flashSeq > prevSeq && state.flashMsg) {
-              lastClientFlashSeq = state.flashSeq;
-              triggerClientFlash(state.flashMsg);
-            }
-          } else {
-            lastClientFlashSeq = state.flashSeq;
-          }
-        } else if (topic === `skku7/auc/${roomCode}/reply/${clientId}`) {
-          if (data.type === 'OK') setClientBidMsg(data.msg, 'var(--green-mid)');
-          else if (data.type === 'ERR') setClientBidMsg('⚠️ ' + data.msg, 'var(--rose)');
-        }
-      } catch (e) {}
+/* ==================== 학생 화면 ==================== */
+function renderClientTeamPicker() {
+  const grid = document.getElementById('client-team-grid');
+  grid.innerHTML = '';
+  (state.teams || []).forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'team-pick-btn' + (pickedTeamId === t.id ? ' selected' : '');
+    btn.textContent = '👥 ' + t.name;
+    btn.addEventListener('click', () => {
+      pickedTeamId = t.id;
+      renderClientTeamPicker();
     });
+    grid.appendChild(btn);
   });
 }
 
-function renderClientTeamPicker() {
-  const tNames = Object.keys(state.teams);
-  const grid = document.getElementById('client-team-grid');
-  if (!tNames.length) {
-    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:14px; font-size:0.84rem; color:var(--muted); background:#F8FAFC; border-radius:12px;">⏳ 선생님이 팀 이름을 입력하면 여기에 바로 나타납니다...</div>`;
-    return;
-  }
-  grid.innerHTML = tNames.map(tn => `
-    <button class="team-pick-btn ${pickedTeam === tn ? 'selected' : ''}" onclick="pickTeam('${tn}')">👥 ${tn}</button>
-  `).join('');
-}
-
-function pickTeam(tn) { pickedTeam = tn; renderClientTeamPicker(); }
 function pickRole(r) {
   myRole = r;
   document.getElementById('role-pro-btn').classList.toggle('selected', r === 'pro');
@@ -1012,9 +951,9 @@ function pickRole(r) {
 }
 
 function enterClientBidRoom() {
-  if (!pickedTeam) return alert('먼저 우리 팀을 선택해 주세요!');
+  if (!pickedTeamId) return alert('먼저 우리 팀을 선택해 주세요!');
   if (!myRole) return alert('찬성 또는 반대 역할을 선택해 주세요!');
-  myTeamName = pickedTeam;
+  myTeamId = pickedTeamId;
   document.getElementById('client-join').style.display = 'none';
   document.getElementById('client-bid-ui').style.display = 'block';
   renderClient();
@@ -1028,18 +967,25 @@ function switchMyRole() {
 }
 
 function renderClient() {
-  if (!myTeamName) return;
-  const item = ITEMS[state.currentIdx];
-  const curBid = state.bids[item.id];
-  const isSold = !!state.sold[item.id];
-  const myInfo = state.teams[myTeamName] || { budget: INITIAL_BUDGET };
-  const myPend = (state.pending[item.id] && state.pending[item.id][myTeamName]) || { pro: null, con: null };
+  const team = getTeamById(myTeamId);
+  if (!team) {
+    myTeamId = '';
+    document.getElementById('client-join').style.display = 'block';
+    document.getElementById('client-bid-ui').style.display = 'none';
+    renderClientTeamPicker();
+    return;
+  }
 
-  document.getElementById('c-my-team').textContent = `👥 ${myTeamName}`;
-  document.getElementById('c-my-budget').textContent = myInfo.budget;
+  const item = ITEMS[state.currentIdx] || ITEMS[0];
+  const curBid = state.bids[String(item.id)];
+  const isSold = !!state.sold[String(item.id)];
+  const myPend = (state.pending[String(item.id)] && state.pending[String(item.id)][myTeamId]) || { pro: null, con: null };
+
+  document.getElementById('c-my-team').textContent = '👥 ' + team.name;
+  document.getElementById('c-my-budget').textContent = team.budget;
   document.getElementById('c-my-role-badge').textContent = myRole === 'pro' ? '내 역할: 👍 찬성 (사자!)' : '내 역할: 👎 반대 (말자!)';
 
-  document.getElementById('c-cur-team').textContent = curBid ? `👑 ${curBid.team}` : '아직 입찰 없음';
+  document.getElementById('c-cur-team').textContent = curBid ? `👑 ${curBid.teamName}` : '아직 입찰 없음';
   document.getElementById('c-cur-price').textContent = curBid ? `${curBid.price}만 원` : `${item.startPrice}만 원`;
   document.getElementById('c-team-pair-status').innerHTML =
     `우리 팀 현황: ${myPend.pro ? `👍 찬성(${myPend.pro.price}만) 완료` : '👍 찬성 대기'} &nbsp;|&nbsp; ${myPend.con ? '👎 반대 완료' : '👎 반대 대기'}`;
@@ -1047,14 +993,17 @@ function renderClient() {
   document.getElementById('c-item-tag').textContent = `${item.tag} ${isSold ? '(낙찰 완료)' : '(진행 중)'}`;
   document.getElementById('c-item-name').textContent = `${item.emoji} ${item.name}`;
   document.getElementById('c-item-newprice').textContent = `새 제품 가격: ${item.newPrice}만 원 | 시작가: ${item.startPrice}만 원`;
-  document.getElementById('c-item-desc-list').innerHTML = item.lines.map(l => `<li>${l}</li>`).join('');
+  document.getElementById('c-item-desc-list').innerHTML = item.lines.map(l => `<li>${escapeHtml(l)}</li>`).join('');
 
   document.getElementById('c-pro-panel').style.display = myRole === 'pro' ? 'block' : 'none';
   document.getElementById('c-con-panel').style.display = myRole === 'con' ? 'block' : 'none';
 
-  const minNext = curBid ? curBid.price + 1 : item.startPrice;
+  const isSelfLeading = curBid && curBid.teamId === myTeamId;
+  const minNext = curBid ? (isSelfLeading ? curBid.price : curBid.price + 1) : item.startPrice;
   const amtInput = document.getElementById('c-bid-amount');
-  if (!amtInput.value || Number(amtInput.value) < minNext) amtInput.value = minNext;
+  if (document.activeElement !== amtInput && (!amtInput.value || Number(amtInput.value) < minNext)) {
+    amtInput.value = minNext;
+  }
 
   const btn = document.getElementById('c-bid-btn');
   btn.disabled = isSold;
@@ -1066,21 +1015,6 @@ function bumpBid(delta) {
   const el = document.getElementById('c-bid-amount');
   el.value = (Number(el.value) || 0) + delta;
 }
-function insertHint(txt) { document.getElementById('c-bid-reason').value = txt; }
-
-function submitClientOpinion() {
-  if (!mqttClient || !mqttClient.connected) return setClientBidMsg('⚠️ 서버 연결 중입니다. 1초 후 다시 눌러 주세요.', 'var(--rose)');
-  const reason = document.getElementById('c-bid-reason').value.trim();
-  if (!reason) return setClientBidMsg('⚠️ 이유를 짧게라도 입력해 주세요!', 'var(--rose)');
-
-  const payload = { clientId, type: 'SUBMIT_OPINION', team: myTeamName, role: myRole, reason };
-  if (myRole === 'pro') {
-    const price = Number(document.getElementById('c-bid-amount').value);
-    if (!price) return setClientBidMsg('⚠️ 입찰 금액을 입력해 주세요.', 'var(--rose)');
-    payload.price = price;
-  }
-  mqttClient.publish(`skku7/auc/${roomCode}/action`, JSON.stringify(payload), { qos: 0 });
-}
 
 function setClientBidMsg(msg, color) {
   const el = document.getElementById('c-bid-msg');
@@ -1088,20 +1022,57 @@ function setClientBidMsg(msg, color) {
   el.textContent = msg;
 }
 
-function triggerClientFlash(msg) {
-  showFlash(msg);
-  const card = document.getElementById('c-live-card');
-  card.classList.remove('flash-dark');
-  void card.offsetWidth;
-  card.classList.add('flash-dark');
+function submitClientOpinion() {
+  const reason = document.getElementById('c-bid-reason').value.trim();
+  if (!reason) return setClientBidMsg('⚠️ 이유를 짧게 입력해 주세요!', 'var(--rose)');
+
+  const payload = { teamId: myTeamId, role: myRole, reason };
+  if (myRole === 'pro') {
+    const price = Number(document.getElementById('c-bid-amount').value);
+    if (!price) return setClientBidMsg('⚠️ 입찰 금액을 입력해 주세요.', 'var(--rose)');
+    payload.price = price;
+  }
+
+  const btn = document.getElementById('c-bid-btn');
+  btn.disabled = true;
+  setClientBidMsg('⏳ 전송 중...', 'var(--muted)');
+
+  google.script.run
+    .withSuccessHandler(res => {
+      btn.disabled = false;
+      if (res.ok) {
+        setClientBidMsg(res.msg, 'var(--green-mid)');
+        if (res.state) applyNewState(res.state);
+      } else {
+        setClientBidMsg('⚠️ ' + res.msg, 'var(--rose)');
+      }
+    })
+    .withFailureHandler(() => {
+      btn.disabled = false;
+      setClientBidMsg('⚠️ 전송 실패! 다시 눌러 주세요.', 'var(--rose)');
+    })
+    .submitOpinion(payload);
 }
 
+/* ==================== 반짝임 효과 ==================== */
 function showFlash(msg) {
   const el = document.getElementById('flash-banner');
   el.textContent = msg;
   el.classList.add('show');
   setTimeout(() => el.classList.remove('show'), 2600);
 }
+
+function triggerFlashEffect(msg) {
+  showFlash(msg);
+  const target = isHost ? document.getElementById('host-bid-stage') : document.getElementById('c-live-card');
+  if (target) {
+    target.classList.remove('flash-dark');
+    void target.offsetWidth;
+    target.classList.add('flash-dark');
+  }
+}
+
+init();
 </script>
 </body>
 </html>
