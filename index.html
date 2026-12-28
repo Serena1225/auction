@@ -79,7 +79,7 @@
     margin: 14px auto;
     padding: 0 14px 24px;
     display: grid;
-    grid-template-columns: minmax(0, 1.38fr) minmax(290px, 1fr);
+    grid-template-columns: minmax(0, 1.38fr) minmax(300px, 1fr);
     gap: 16px;
     align-items: start;
   }
@@ -111,7 +111,6 @@
     border-radius: 16px;
     padding: 16px 18px;
     margin-bottom: 14px;
-    min-height: 110px;
   }
   .item-name-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .item-emoji {
@@ -166,6 +165,7 @@
   .qr-info { min-width: 0; }
   .qr-info h3 { font-size: 0.94rem; font-weight: 800; color: var(--green-deep); margin-bottom: 3px; }
   .qr-info p { font-size: 0.79rem; color: var(--muted); margin-bottom: 6px; word-break: keep-all; }
+  .qr-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 
   .input {
     border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 11px;
@@ -244,14 +244,11 @@
 </head>
 <body>
 
-<div id="gas-boot" data-mode="<?= initialMode ?>" data-url="<?= appUrl ?>" style="display:none;"></div>
-<script id="gas-state-json" type="application/json"><?!= initialStateJson ?></script>
-
 <header>
   <div class="brand">
     <span>💸</span>
     <span>7과 중고 가전제품 경매</span>
-    <span class="ver-pill">v1.2</span>
+    <span class="ver-pill">v2.0</span>
     <span class="pill" id="mode-pill">교사 화면</span>
   </div>
   <div class="hdr-actions" id="host-hdr-actions">
@@ -309,14 +306,17 @@
     <div class="card" style="margin-bottom:14px;">
       <div class="card-title">
         <span>📱 QR 입장 (학생용 · 클릭 시 확대)</span>
-        <span id="conn-status" style="font-size:0.78rem; color:var(--green-mid);">🟢 시트 실시간 연동</span>
+        <span id="conn-status" style="font-size:0.78rem; color:var(--amber);">🟡 구글 시트 연결 중...</span>
       </div>
       <div class="qr-box">
         <div id="qrcode" title="클릭하면 QR 코드를 크게 볼 수 있어요">QR</div>
         <div class="qr-info">
           <h3>스마트폰으로 QR 스캔!</h3>
-          <p>구글 시트 연동이라 와이파이·LTE 어디서든 연결됩니다.</p>
-          <button class="btn btn-outline btn-sm" onclick="copyStudentUrl()">🔗 학생 링크 복사</button>
+          <p>GitHub 주소 + 구글 시트 API 실시간 연동</p>
+          <div class="qr-btns">
+            <button class="btn btn-outline btn-sm" onclick="copyStudentUrl()">🔗 학생 링크 복사</button>
+            <button class="btn btn-outline btn-sm" onclick="window.open(getStudentUrl(), '_blank')">📱 학생 화면 테스트</button>
+          </div>
         </div>
       </div>
 
@@ -361,7 +361,7 @@
     </div>
 
     <button class="btn btn-primary" style="width:100%; padding:14px; font-size:1rem;" id="btn-enter-room">🚀 경매장 들어가기</button>
-    <div id="client-join-msg" style="margin-top:10px; font-size:0.82rem; font-weight:700; text-align:center; color:var(--green-mid);">🟢 실시간 연결 완료</div>
+    <div id="client-join-msg" style="margin-top:10px; font-size:0.82rem; font-weight:700; text-align:center; color:var(--amber);">🟡 시트 연결 중...</div>
   </div>
 
   <div id="client-bid-ui" style="display:none;">
@@ -448,8 +448,7 @@
 <div class="footer-credit">Developed by 최지현</div>
 
 <script>
-const FALLBACK_APP_URL = 'https://script.google.com/macros/s/AKfycbxFeYBOe4tTZQNoL-osKVO64J23E4bT2JXo2jHXO2qxEURQ7g_nJxV0PgPn6MYqUHX2/exec';
-const SCRIPTLET_OPEN = '<' + '?';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxFeYBOe4tTZQNoL-osKVO64J23E4bT2JXo2jHXO2qxEURQ7g_nJxV0PgPn6MYqUHX2/exec';
 
 const ITEMS = [
   {
@@ -528,42 +527,17 @@ function createDefaultState() {
   return { currentIdx: 0, teams, pending: {}, bids: {}, sold: {}, logs: [], flashSeq: 0, flashMsg: '' };
 }
 
-function readBootConfig() {
-  const bootEl = document.getElementById('gas-boot');
-  let mode = (bootEl && bootEl.getAttribute('data-mode')) || '';
-  let appUrl = (bootEl && bootEl.getAttribute('data-url')) || '';
-  if (mode.indexOf(SCRIPTLET_OPEN) !== -1) mode = '';
-  if (appUrl.indexOf(SCRIPTLET_OPEN) !== -1 || !appUrl) appUrl = FALLBACK_APP_URL;
-  if (!mode) {
-    try { mode = new URLSearchParams(location.search).get('mode') || 'host'; } catch (e) { mode = 'host'; }
-  }
-  let parsedState = createDefaultState();
-  try {
-    const raw = (document.getElementById('gas-state-json') || {}).textContent || '';
-    if (raw.trim() && raw.indexOf(SCRIPTLET_OPEN) === -1) {
-      const obj = JSON.parse(raw);
-      if (obj && Array.isArray(obj.teams)) parsedState = obj;
-    }
-  } catch (e) {}
-  return { mode, appUrl, state: parsedState };
-}
-
-const BOOT = readBootConfig();
-const APP_URL = BOOT.appUrl;
-let state = BOOT.state;
-let isHost = BOOT.mode !== 'student';
+const urlParams = new URLSearchParams(location.search);
+let isHost = urlParams.get('mode') !== 'student';
+let state = createDefaultState();
 let pickedTeamId = '';
 let myTeamId = '';
 let myRole = '';
-let lastFlashSeq = state.flashSeq || 0;
-let lastItemIdx = state.currentIdx || 0;
+let lastFlashSeq = -1;
+let lastItemIdx = 0;
 let pollInFlight = false;
 let isEditingTeam = false;
 let lastRenderedTeamSig = '';
-
-function hasGas() {
-  return typeof google !== 'undefined' && google.script && google.script.run;
-}
 
 function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -574,11 +548,35 @@ function getTeamById(tid) {
 }
 
 function getStudentUrl() {
-  const base = APP_URL || FALLBACK_APP_URL;
-  return base + (base.includes('?') ? '&' : '?') + 'mode=student';
+  const base = location.href.split('?')[0].split('#')[0];
+  return base + '?mode=student';
 }
 
-/* ==================== 안전한 QR 코드 생성 (실패해도 화면 유지) ==================== */
+/* ==================== GAS 백엔드 API 호출 (GitHub Pages CORS 완전 대응) ==================== */
+async function apiGetState(force) {
+  const url = API_URL + '?action=getState' + (force ? '&force=1' : '') + '&t=' + Date.now();
+  const res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+  const text = await res.text();
+  let json;
+  try { json = JSON.parse(text); } catch (e) { throw new Error('Apps Script 배포(모든 사용자)를 확인해 주세요.'); }
+  if (!json.ok) throw new Error(json.msg || '데이터 불러오기 실패');
+  return json.state;
+}
+
+async function apiPost(action, data) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action }, data || {}))
+  });
+  const text = await res.text();
+  let json;
+  try { json = JSON.parse(text); } catch (e) { throw new Error('Apps Script 배포(새 버전 · 모든 사용자)를 확인해 주세요.'); }
+  return json;
+}
+
+/* ==================== 안전한 QR 코드 생성 ==================== */
 function renderQRInto(el, size) {
   if (!el) return;
   el.innerHTML = '';
@@ -607,15 +605,12 @@ function renderQRInto(el, size) {
     img.style.display = 'block';
     img.style.borderRadius = '6px';
     img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=' + (size * 2) + 'x' + (size * 2) + '&margin=6&color=1e5645&bgcolor=ffffff&data=' + encodeURIComponent(url);
-    img.onerror = function() {
-      el.innerHTML = '<div style="font-size:0.75rem;color:#64748B;text-align:center;padding:8px;">QR 표시 불가<br/>링크 복사 사용</div>';
-    };
     el.innerHTML = '';
     el.appendChild(img);
   }
 }
 
-/* ==================== 초기화 (매물 화면 먼저 표시!) ==================== */
+/* ==================== 초기화 ==================== */
 function init() {
   if (isHost) {
     document.getElementById('host-view').style.display = 'grid';
@@ -623,20 +618,15 @@ function init() {
     document.getElementById('host-hdr-actions').style.display = 'flex';
     document.getElementById('mode-pill').textContent = '교사 화면';
 
-    try { renderHost(true); } catch (e) { showConnError('화면 표시 오류: ' + e.message); }
+    renderHost(true);
 
-    try {
-      const qrEl = document.getElementById('qrcode');
-      renderQRInto(qrEl, 120);
-      qrEl.addEventListener('click', openBigQR);
-    } catch (e) {}
+    const qrEl = document.getElementById('qrcode');
+    renderQRInto(qrEl, 120);
+    qrEl.addEventListener('click', openBigQR);
 
-    const newInput = document.getElementById('new-team-name');
-    if (newInput) {
-      newInput.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addTeamHandler(); }
-      });
-    }
+    document.getElementById('new-team-name').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addTeamHandler(); }
+    });
   } else {
     document.getElementById('host-view').style.display = 'none';
     document.getElementById('client-view').style.display = 'block';
@@ -650,30 +640,15 @@ function init() {
   document.getElementById('btn-close-qr').addEventListener('click', closeBigQR);
   document.getElementById('qr-modal').addEventListener('click', e => { if (e.target.id === 'qr-modal') closeBigQR(); });
 
-  document.querySelectorAll('.role-btn').forEach(btn => {
-    btn.addEventListener('click', () => pickRole(btn.dataset.role));
-  });
+  document.querySelectorAll('.role-btn').forEach(btn => btn.addEventListener('click', () => pickRole(btn.dataset.role)));
   document.getElementById('btn-enter-room').addEventListener('click', enterClientBidRoom);
   document.getElementById('btn-switch-role').addEventListener('click', switchMyRole);
-  document.querySelectorAll('.qbid-btn').forEach(btn => {
-    btn.addEventListener('click', () => bumpBid(Number(btn.dataset.bump)));
-  });
-  document.querySelectorAll('.gtag').forEach(btn => {
-    btn.addEventListener('click', () => { document.getElementById('c-bid-reason').value = btn.dataset.hint; });
-  });
+  document.querySelectorAll('.qbid-btn').forEach(btn => btn.addEventListener('click', () => bumpBid(Number(btn.dataset.bump))));
+  document.querySelectorAll('.gtag').forEach(btn => btn.addEventListener('click', () => { document.getElementById('c-bid-reason').value = btn.dataset.hint; }));
   document.getElementById('c-bid-btn').addEventListener('click', submitClientOpinion);
 
-  if (hasGas()) {
-    syncNow(true);
-    setInterval(() => syncNow(false), 2500);
-  } else {
-    showConnError('미리보기 모드 (Apps Script URL에서 열어 주세요)');
-  }
-}
-
-function showConnError(msg) {
-  const st = document.getElementById('conn-status');
-  if (st) { st.style.color = 'var(--rose)'; st.textContent = '🔴 ' + msg; }
+  syncNow(true);
+  setInterval(() => syncNow(false), 2500);
 }
 
 function openBigQR() {
@@ -684,23 +659,28 @@ function closeBigQR() { document.getElementById('qr-modal').classList.remove('op
 
 function applyNewState(newState) {
   if (!newState || !Array.isArray(newState.teams)) return;
+  const isFirstLoad = (lastFlashSeq === -1);
   const prevSeq = lastFlashSeq;
   const prevItemIdx = lastItemIdx;
   state = newState;
 
-  if (state.flashSeq > prevSeq && state.flashMsg) {
-    lastFlashSeq = state.flashSeq;
-    triggerFlashEffect(state.flashMsg);
-  } else if (state.flashSeq > lastFlashSeq) {
-    lastFlashSeq = state.flashSeq;
-  }
-
-  if (state.currentIdx !== prevItemIdx) {
-    lastItemIdx = state.currentIdx;
-    if (!isHost && myTeamId) {
-      document.getElementById('c-bid-reason').value = '';
-      document.getElementById('c-bid-amount').value = '';
-      setClientBidMsg('', 'var(--green-mid)');
+  if (isFirstLoad) {
+    lastFlashSeq = state.flashSeq || 0;
+    lastItemIdx = state.currentIdx || 0;
+  } else {
+    if (state.flashSeq > prevSeq && state.flashMsg) {
+      lastFlashSeq = state.flashSeq;
+      triggerFlashEffect(state.flashMsg);
+    } else if (state.flashSeq > lastFlashSeq) {
+      lastFlashSeq = state.flashSeq;
+    }
+    if (state.currentIdx !== prevItemIdx) {
+      lastItemIdx = state.currentIdx;
+      if (!isHost && myTeamId) {
+        document.getElementById('c-bid-reason').value = '';
+        document.getElementById('c-bid-amount').value = '';
+        setClientBidMsg('', 'var(--green-mid)');
+      }
     }
   }
 
@@ -709,25 +689,33 @@ function applyNewState(newState) {
   else renderClientTeamPicker();
 }
 
-function syncNow(forceRefresh) {
-  if (!hasGas() || pollInFlight) return;
+async function syncNow(forceRefresh) {
+  if (pollInFlight) return;
   if (isHost && isEditingTeam && !forceRefresh) return;
   pollInFlight = true;
-  google.script.run
-    .withSuccessHandler(res => {
-      pollInFlight = false;
-      if (isHost) {
-        const st = document.getElementById('conn-status');
-        st.style.color = 'var(--green-mid)';
-        st.textContent = '🟢 실시간 동기화 중';
-      }
-      if (res) applyNewState(res);
-    })
-    .withFailureHandler(() => {
-      pollInFlight = false;
-      if (isHost) showConnError('연결 재시도 중...');
-    })
-    .getState(!!forceRefresh);
+  try {
+    const newState = await apiGetState(!!forceRefresh);
+    if (isHost) {
+      const st = document.getElementById('conn-status');
+      st.style.color = 'var(--green-mid)';
+      st.textContent = '🟢 구글 시트 실시간 연동';
+    } else {
+      const jm = document.getElementById('client-join-msg');
+      if (jm) { jm.style.color = 'var(--green-mid)'; jm.textContent = '🟢 교실 시트와 실시간 연결 완료!'; }
+    }
+    applyNewState(newState);
+  } catch (err) {
+    if (isHost) {
+      const st = document.getElementById('conn-status');
+      st.style.color = 'var(--rose)';
+      st.textContent = '🔴 ' + (err.message || '연결 재시도 중...');
+    } else {
+      const jm = document.getElementById('client-join-msg');
+      if (jm) { jm.style.color = 'var(--rose)'; jm.textContent = '🔴 연결 재시도 중...'; }
+    }
+  } finally {
+    pollInFlight = false;
+  }
 }
 
 /* ==================== 교사 화면 ==================== */
@@ -860,72 +848,80 @@ function renderHost(forceTeams) {
   }
 }
 
-function renameTeamHandler(teamId, newName) {
+async function renameTeamHandler(teamId, newName) {
   const clean = (newName || '').trim();
   if (!clean) return alert('팀 이름을 입력해 주세요.');
   isEditingTeam = false;
-  if (!hasGas()) { const t = getTeamById(teamId); if (t) t.name = clean; renderHost(true); return; }
-  google.script.run
-    .withSuccessHandler(res => { showFlash(`✅ [${clean}] 저장 완료!`); applyNewState(res); renderHost(true); })
-    .withFailureHandler(err => alert(err.message || err))
-    .renameTeam(teamId, clean);
+  try {
+    const res = await apiPost('renameTeam', { teamId, newName: clean });
+    if (!res.ok) return alert(res.msg || '이름 변경 실패');
+    showFlash(`✅ [${clean}] 저장 완료!`);
+    applyNewState(res.state);
+    renderHost(true);
+  } catch (err) { alert(err.message); }
 }
 
-function addTeamHandler() {
+async function addTeamHandler() {
   const inp = document.getElementById('new-team-name');
   const clean = inp.value.trim();
   if (!clean) return;
-  if (!hasGas()) return;
-  google.script.run
-    .withSuccessHandler(res => { inp.value = ''; showFlash(`✅ [${clean}] 팀 추가 완료!`); applyNewState(res); renderHost(true); })
-    .withFailureHandler(err => alert(err.message || err))
-    .addTeam(clean);
+  try {
+    const res = await apiPost('addTeam', { name: clean });
+    if (!res.ok) return alert(res.msg || '팀 추가 실패');
+    inp.value = '';
+    showFlash(`✅ [${clean}] 팀 추가 완료!`);
+    applyNewState(res.state);
+    renderHost(true);
+  } catch (err) { alert(err.message); }
 }
 
-function deleteTeamHandler(teamId, name) {
+async function deleteTeamHandler(teamId, name) {
   if (!confirm(`'${name}' 팀을 삭제할까요?`)) return;
-  if (!hasGas()) return;
-  google.script.run
-    .withSuccessHandler(res => { applyNewState(res); renderHost(true); })
-    .withFailureHandler(err => alert(err.message || err))
-    .deleteTeam(teamId);
+  try {
+    const res = await apiPost('deleteTeam', { teamId });
+    if (!res.ok) return alert(res.msg || '삭제 실패');
+    applyNewState(res.state);
+    renderHost(true);
+  } catch (err) { alert(err.message); }
 }
 
-function changeItemHandler(idx) {
+async function changeItemHandler(idx) {
   state.currentIdx = idx;
   renderHost(false);
-  if (!hasGas()) return;
-  google.script.run
-    .withSuccessHandler(res => applyNewState(res))
-    .withFailureHandler(err => alert(err.message || err))
-    .changeItem(idx);
+  try {
+    const res = await apiPost('changeItem', { idx });
+    if (res.ok && res.state) applyNewState(res.state);
+  } catch (err) { alert(err.message); }
 }
 function prevItem() { changeItemHandler((state.currentIdx - 1 + ITEMS.length) % ITEMS.length); }
 function nextItem() { changeItemHandler((state.currentIdx + 1) % ITEMS.length); }
 
-function cancelCurrentBid() {
-  if (!hasGas()) return;
-  google.script.run
-    .withSuccessHandler(res => { showFlash('↩ 이번 매물 입찰이 취소되었습니다.'); applyNewState(res); })
-    .withFailureHandler(err => alert(err.message || err))
-    .cancelCurrentBid();
+async function cancelCurrentBid() {
+  try {
+    const res = await apiPost('cancelCurrentBid', {});
+    if (!res.ok) return alert(res.msg || '취소 실패');
+    showFlash('↩ 이번 매물 입찰이 취소되었습니다.');
+    applyNewState(res.state);
+  } catch (err) { alert(err.message); }
 }
 
-function confirmSale() {
-  if (!hasGas()) return;
-  google.script.run
-    .withSuccessHandler(res => applyNewState(res))
-    .withFailureHandler(err => alert(err.message || err))
-    .confirmSale();
+async function confirmSale() {
+  try {
+    const res = await apiPost('confirmSale', {});
+    if (!res.ok) return alert(res.msg || '낙찰 확정 실패');
+    applyNewState(res.state);
+  } catch (err) { alert(err.message); }
 }
 
-function resetAuction() {
+async function resetAuction() {
   if (!confirm('입찰 기록과 팀 예산을 초기화할까요? (변경한 팀 이름은 유지됩니다)')) return;
-  if (!hasGas()) return;
-  google.script.run
-    .withSuccessHandler(res => { showFlash('🔄 경매 초기화 완료!'); applyNewState(res); renderHost(true); })
-    .withFailureHandler(err => alert(err.message || err))
-    .resetAuction();
+  try {
+    const res = await apiPost('resetAuction', {});
+    if (!res.ok) return alert(res.msg || '초기화 실패');
+    showFlash('🔄 경매 초기화 완료!');
+    applyNewState(res.state);
+    renderHost(true);
+  } catch (err) { alert(err.message); }
 }
 
 function openFinalResults() {
@@ -1066,8 +1062,7 @@ function setClientBidMsg(msg, color) {
   el.textContent = msg;
 }
 
-function submitClientOpinion() {
-  if (!hasGas()) return setClientBidMsg('⚠️ 웹앱 배포 주소에서 열어 주세요.', 'var(--rose)');
+async function submitClientOpinion() {
   const reason = document.getElementById('c-bid-reason').value.trim();
   if (!reason) return setClientBidMsg('⚠️ 이유를 짧게 입력해 주세요!', 'var(--rose)');
 
@@ -1082,21 +1077,19 @@ function submitClientOpinion() {
   btn.disabled = true;
   setClientBidMsg('⏳ 전송 중...', 'var(--muted)');
 
-  google.script.run
-    .withSuccessHandler(res => {
-      btn.disabled = false;
-      if (res.ok) {
-        setClientBidMsg(res.msg, 'var(--green-mid)');
-        if (res.state) applyNewState(res.state);
-      } else {
-        setClientBidMsg('⚠️ ' + res.msg, 'var(--rose)');
-      }
-    })
-    .withFailureHandler(() => {
-      btn.disabled = false;
-      setClientBidMsg('⚠️ 전송 실패! 다시 눌러 주세요.', 'var(--rose)');
-    })
-    .submitOpinion(payload);
+  try {
+    const res = await apiPost('submitOpinion', payload);
+    if (res.ok) {
+      setClientBidMsg(res.msg, 'var(--green-mid)');
+      if (res.state) applyNewState(res.state);
+    } else {
+      setClientBidMsg('⚠️ ' + (res.msg || '제출 실패'), 'var(--rose)');
+    }
+  } catch (err) {
+    setClientBidMsg('⚠️ ' + (err.message || '전송 실패! 다시 눌러 주세요.'), 'var(--rose)');
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 /* ==================== 반짝임 효과 ==================== */
@@ -1116,10 +1109,6 @@ function triggerFlashEffect(msg) {
     target.classList.add('flash-dark');
   }
 }
-
-window.addEventListener('error', e => {
-  showConnError('오류: ' + (e.message || '스크립트 오류'));
-});
 
 init();
 </script>
