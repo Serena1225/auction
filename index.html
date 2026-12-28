@@ -32,6 +32,7 @@
     line-height: 1.5;
     min-height: 100vh;
     padding-bottom: 36px;
+    overflow-x: hidden;
   }
 
   @keyframes darkBidFlash {
@@ -44,7 +45,7 @@
   header {
     background: linear-gradient(135deg, var(--green-deep) 0%, var(--green-mid) 100%);
     color: #fff;
-    padding: 12px 20px;
+    padding: 12px 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -53,20 +54,14 @@
     flex-wrap: wrap;
   }
   .brand { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .pill {
-    font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-    background: rgba(255,255,255,0.18); color: #fff;
-  }
-  .ver-pill {
-    font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-    background: rgba(253, 230, 138, 0.22); color: #FDE68A;
-  }
+  .pill { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.18); color: #fff; }
+  .ver-pill { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(253, 230, 138, 0.22); color: #FDE68A; }
   .hdr-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 
   .btn {
-    border: none; border-radius: 12px; padding: 10px 15px; font-family: inherit;
+    border: none; border-radius: 12px; padding: 9px 14px; font-family: inherit;
     font-size: 0.88rem; font-weight: 800; cursor: pointer; transition: transform 0.1s, opacity 0.15s;
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
   }
   .btn:active { transform: scale(0.97); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -76,32 +71,36 @@
   .btn-rose { background: var(--rose); color: #fff; }
   .btn-outline { background: #fff; color: var(--green-deep); border: 1.5px solid var(--border); }
   .btn-ghost { background: rgba(255,255,255,0.18); color: #fff; }
-  .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 9px; }
+  .btn-sm { padding: 6px 10px; font-size: 0.79rem; border-radius: 9px; }
 
   .host-wrap {
-    max-width: 1360px;
-    margin: 16px auto;
-    padding: 0 18px 24px;
+    max-width: 1320px;
+    width: 100%;
+    margin: 14px auto;
+    padding: 0 14px 24px;
     display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    gap: 18px;
+    grid-template-columns: minmax(0, 1.38fr) minmax(290px, 1fr);
+    gap: 16px;
+    align-items: start;
   }
+  .host-wrap > div { min-width: 0; }
   .card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 18px 20px;
+    padding: 16px 18px;
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    min-width: 0;
   }
   .card-title {
-    font-size: 0.96rem; font-weight: 800; color: var(--green-deep);
-    margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 0.95rem; font-weight: 800; color: var(--green-deep);
+    margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
 
-  .item-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .item-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; min-height: 32px; }
   .item-tab {
     border: 1.5px solid var(--border); background: #fff; color: var(--muted);
-    padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.83rem; cursor: pointer;
+    padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.84rem; cursor: pointer;
   }
   .item-tab.active { background: var(--green-deep); color: #fff; border-color: var(--green-deep); }
   .item-tab.sold { background: #F1F5F9; color: #94A3B8; text-decoration: line-through; }
@@ -110,50 +109,40 @@
     background: linear-gradient(135deg, #F0FAF6 0%, #FFFFFF 100%);
     border: 2px solid #CBE7DC;
     border-radius: 16px;
-    padding: 18px 20px;
+    padding: 16px 18px;
     margin-bottom: 14px;
+    min-height: 110px;
   }
-  .item-name-row { display: flex; align-items: center; gap: 12px; }
+  .item-name-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .item-emoji {
-    font-size: 2.5rem; width: 62px; height: 62px; border-radius: 15px;
+    font-size: 2.4rem; width: 60px; height: 60px; border-radius: 15px;
     background: #fff; border: 1.5px solid #CBE7DC;
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
-  .item-name { font-size: 1.65rem; font-weight: 900; color: var(--green-deep); }
-  .item-prices { font-size: 0.9rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+  .item-name { font-size: 1.65rem; font-weight: 900; color: var(--green-deep); line-height: 1.2; }
+  .item-prices { font-size: 0.92rem; color: var(--muted); font-weight: 700; margin-top: 3px; }
   .item-desc-list {
     margin-top: 12px; background: #fff; border-left: 5px solid var(--green-mid);
-    padding: 12px 16px; border-radius: 0 12px 12px 0;
+    padding: 12px 15px; border-radius: 0 12px 12px 0;
     list-style: none; display: flex; flex-direction: column; gap: 6px;
   }
-  .item-desc-list li { font-size: 1.05rem; font-weight: 700; color: var(--text); line-height: 1.45; }
+  .item-desc-list li { font-size: 1.06rem; font-weight: 700; color: var(--text); line-height: 1.48; }
 
-  .bid-stage {
-    background: #132A23;
-    color: #fff;
-    border-radius: 16px;
-    padding: 18px 20px;
-    margin-bottom: 14px;
-  }
+  .bid-stage { background: #132A23; color: #fff; border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; }
   .bid-stage-label { font-size: 0.82rem; color: #A7F3D0; font-weight: 700; }
-  .bid-main {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 4px;
-  }
-  .bid-team { font-size: 1.7rem; font-weight: 900; color: #FDE68A; }
-  .bid-price { font-size: 2.2rem; font-weight: 900; color: #fff; }
+  .bid-main { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+  .bid-team { font-size: 1.65rem; font-weight: 900; color: #FDE68A; }
+  .bid-price { font-size: 2.15rem; font-weight: 900; color: #fff; }
   .reason-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .reason-card { border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; line-height: 1.45; }
+  .reason-card { border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; line-height: 1.45; word-break: keep-all; }
   .reason-pro { background: rgba(37, 99, 235, 0.25); border: 1px solid rgba(147, 197, 253, 0.45); color: #EFF6FF; }
   .reason-con { background: rgba(225, 29, 72, 0.25); border: 1px solid rgba(253, 164, 175, 0.45); color: #FFF1F2; }
-  .bid-prompt {
-    margin-top: 10px; background: var(--amber-soft); color: #78350F;
-    border-radius: 10px; padding: 9px 12px; font-size: 0.86rem; font-weight: 800;
-  }
+  .bid-prompt { margin-top: 10px; background: var(--amber-soft); color: #78350F; border-radius: 10px; padding: 9px 12px; font-size: 0.86rem; font-weight: 800; }
 
   .pending-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
   .pending-row {
     background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 11px;
-    padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     font-size: 0.84rem; flex-wrap: wrap;
   }
   .pending-row.ready { border-color: var(--green-mid); background: var(--green-soft); }
@@ -162,40 +151,45 @@
   .badge-wait { background: #F1F5F9; color: #64748B; }
 
   .qr-box {
-    display: flex; align-items: center; gap: 14px;
+    display: flex; align-items: center; gap: 12px;
     background: var(--green-soft); border: 1.5px dashed var(--green-mid);
-    border-radius: 14px; padding: 12px; margin-bottom: 12px;
+    border-radius: 14px; padding: 11px; margin-bottom: 12px;
   }
-  #qrcode { background: #fff; padding: 7px; border-radius: 10px; flex-shrink: 0; cursor: pointer; }
+  #qrcode {
+    background: #fff; padding: 6px; border-radius: 10px; flex-shrink: 0;
+    cursor: pointer; width: 132px; height: 132px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; border: 1px solid #D1E7DD;
+  }
+  #qrcode img, #qrcode canvas { width: 120px !important; height: 120px !important; display: block; }
   #qrcode:hover { outline: 2px solid var(--green-mid); }
-  .qr-info h3 { font-size: 0.95rem; font-weight: 800; color: var(--green-deep); margin-bottom: 3px; }
-  .qr-info p { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+  .qr-info { min-width: 0; }
+  .qr-info h3 { font-size: 0.94rem; font-weight: 800; color: var(--green-deep); margin-bottom: 3px; }
+  .qr-info p { font-size: 0.79rem; color: var(--muted); margin-bottom: 6px; word-break: keep-all; }
 
   .input {
     border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 11px;
-    font-family: inherit; font-size: 0.88rem; outline: none; background: #fff;
+    font-family: inherit; font-size: 0.88rem; outline: none; background: #fff; min-width: 0;
   }
   .input:focus { border-color: var(--green-mid); }
 
   .add-team-row { display: flex; gap: 6px; margin-bottom: 10px; }
   .team-list { display: flex; flex-direction: column; gap: 7px; }
   .team-row {
-    border: 1.5px solid var(--border); border-radius: 12px; padding: 8px 10px;
-    background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 7px 9px;
+    background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 6px;
   }
   .team-row.leading { border-color: var(--amber); background: #FFFBEB; }
   .team-name-input {
     border: 1.5px solid transparent; background: transparent; font-family: inherit;
-    font-size: 0.94rem; font-weight: 800; color: var(--green-deep);
-    padding: 4px 6px; border-radius: 7px; flex: 1; min-width: 80px;
+    font-size: 0.92rem; font-weight: 800; color: var(--green-deep);
+    padding: 4px 6px; border-radius: 7px; flex: 1; min-width: 60px; width: 100%;
   }
   .team-name-input:focus { border-color: var(--green-mid); background: #fff; outline: none; }
-  .team-meta { font-size: 0.76rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .team-meta { font-size: 0.75rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
 
   .log-list { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-  .log-item {
-    background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; font-size: 0.82rem;
-  }
+  .log-item { background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; font-size: 0.82rem; }
 
   .flash-banner {
     position: fixed; top: 72px; left: 50%; transform: translateX(-50%) scale(0.9);
@@ -206,20 +200,14 @@
   }
   .flash-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
-  /* CLIENT (MOBILE) */
   .client-wrap { max-width: 460px; margin: 0 auto; padding: 14px 14px 44px; }
-  .client-card {
-    background: #fff; border: 1px solid var(--border); border-radius: 20px;
-    padding: 18px; box-shadow: 0 6px 24px rgba(15,23,42,0.06); margin-bottom: 12px;
-  }
+  .client-card { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 18px; box-shadow: 0 6px 24px rgba(15,23,42,0.06); margin-bottom: 12px; }
   .team-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
   .team-pick-btn {
     border: 2px solid var(--border); background: #fff; border-radius: 14px; padding: 13px 8px;
-    font-family: inherit; font-size: 0.98rem; font-weight: 800; color: var(--green-deep); cursor: pointer;
-    word-break: keep-all;
+    font-family: inherit; font-size: 0.98rem; font-weight: 800; color: var(--green-deep); cursor: pointer; word-break: keep-all;
   }
   .team-pick-btn.selected { border-color: var(--green-deep); background: var(--green-soft); }
-
   .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
   .role-btn {
     border: 2px solid var(--border); background: #fff; border-radius: 14px; padding: 13px 8px;
@@ -227,27 +215,17 @@
   }
   .role-btn.pro.selected { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
   .role-btn.con.selected { border-color: var(--rose); background: var(--rose-soft); color: var(--rose); }
-
   .quick-bids { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 12px; }
   .qbid-btn {
     border: 1.5px solid #CBE7DC; background: var(--green-soft); color: var(--green-deep);
     padding: 11px 6px; border-radius: 12px; font-weight: 800; font-size: 0.92rem; cursor: pointer;
   }
   .grammar-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .gtag {
-    font-size: 0.77rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
-    background: var(--amber-soft); color: #92400E; border: none; cursor: pointer;
-  }
+  .gtag { font-size: 0.77rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--amber-soft); color: #92400E; border: none; cursor: pointer; }
 
-  .modal-bg {
-    position: fixed; inset: 0; background: rgba(15,23,42,0.6);
-    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
-  }
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.6); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
   .modal-bg.open { display: flex; }
-  .modal {
-    background: #fff; border-radius: 22px; max-width: 820px; width: 100%;
-    max-height: 88vh; overflow-y: auto; padding: 22px;
-  }
+  .modal { background: #fff; border-radius: 22px; max-width: 820px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 22px; }
   .res-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.87rem; }
   .res-table th { background: var(--green-deep); color: #fff; padding: 9px; text-align: center; }
   .res-table td { border: 1px solid var(--border); padding: 9px; text-align: center; }
@@ -258,7 +236,7 @@
     font-size: 0.72rem; font-weight: 700; padding: 4px 10px;
   }
 
-  @media (max-width: 960px) {
+  @media (max-width: 980px) {
     .host-wrap { grid-template-columns: 1fr; }
     .reason-grid { grid-template-columns: 1fr; }
   }
@@ -266,11 +244,14 @@
 </head>
 <body>
 
+<div id="gas-boot" data-mode="<?= initialMode ?>" data-url="<?= appUrl ?>" style="display:none;"></div>
+<script id="gas-state-json" type="application/json"><?!= initialStateJson ?></script>
+
 <header>
   <div class="brand">
     <span>💸</span>
     <span>7과 중고 가전제품 경매</span>
-    <span class="ver-pill">v1.0</span>
+    <span class="ver-pill">v1.2</span>
     <span class="pill" id="mode-pill">교사 화면</span>
   </div>
   <div class="hdr-actions" id="host-hdr-actions">
@@ -282,7 +263,7 @@
 
 <div id="flash-banner" class="flash-banner"></div>
 
-<!-- ==================== 교사 화면 ==================== -->
+<!-- 교사 화면 -->
 <div id="host-view" class="host-wrap">
   <div>
     <div class="card">
@@ -331,10 +312,10 @@
         <span id="conn-status" style="font-size:0.78rem; color:var(--green-mid);">🟢 시트 실시간 연동</span>
       </div>
       <div class="qr-box">
-        <div id="qrcode" title="클릭하면 QR 코드를 크게 볼 수 있어요"></div>
+        <div id="qrcode" title="클릭하면 QR 코드를 크게 볼 수 있어요">QR</div>
         <div class="qr-info">
           <h3>스마트폰으로 QR 스캔!</h3>
-          <p>구글 시트 HTTPS 연동이라 와이파이·LTE 어디서든 바로 연결됩니다.</p>
+          <p>구글 시트 연동이라 와이파이·LTE 어디서든 연결됩니다.</p>
           <button class="btn btn-outline btn-sm" onclick="copyStudentUrl()">🔗 학생 링크 복사</button>
         </div>
       </div>
@@ -360,7 +341,7 @@
   </div>
 </div>
 
-<!-- ==================== 학생 모바일 화면 ==================== -->
+<!-- 학생 모바일 화면 -->
 <div id="client-view" class="client-wrap" style="display:none;">
   <div id="client-join" class="client-card">
     <h2 style="font-size:1.25rem; font-weight:900; color:var(--green-deep); margin-bottom:4px;">🛍️ 팀 & 역할 선택</h2>
@@ -459,7 +440,7 @@
 <div class="modal-bg" id="qr-modal">
   <div class="modal" style="max-width:360px; text-align:center;">
     <h2 style="font-size:1.15rem; font-weight:900; color:var(--green-deep); margin-bottom:14px;">📱 스마트폰으로 스캔하세요</h2>
-    <div id="qrcode-big" style="display:inline-block; background:#fff; padding:12px; border-radius:14px; border:2px solid var(--border); margin-bottom:14px;"></div>
+    <div id="qrcode-big" style="display:inline-flex; align-items:center; justify-content:center; width:276px; height:276px; background:#fff; padding:8px; border-radius:14px; border:2px solid var(--border); margin-bottom:14px;"></div>
     <div><button class="btn btn-primary" id="btn-close-qr" style="width:100%;">닫기</button></div>
   </div>
 </div>
@@ -467,6 +448,9 @@
 <div class="footer-credit">Developed by 최지현</div>
 
 <script>
+const FALLBACK_APP_URL = 'https://script.google.com/macros/s/AKfycbxFeYBOe4tTZQNoL-osKVO64J23E4bT2JXo2jHXO2qxEURQ7g_nJxV0PgPn6MYqUHX2/exec';
+const SCRIPTLET_OPEN = '<' + '?';
+
 const ITEMS = [
   {
     id: 0, tag: '매물 1', emoji: '💻', name: '노트북',
@@ -536,11 +520,38 @@ const ITEMS = [
   }
 ];
 
-const INITIAL_MODE = "<?= initialMode ?>";
-const APP_URL = "<?= appUrl ?>";
-let state = <?!= initialStateJson ?>;
+function createDefaultState() {
+  const teams = [];
+  for (let i = 1; i <= 7; i++) {
+    teams.push({ id: 'T' + i, name: '팀 ' + i, budget: 50, won: [] });
+  }
+  return { currentIdx: 0, teams, pending: {}, bids: {}, sold: {}, logs: [], flashSeq: 0, flashMsg: '' };
+}
 
-let isHost = INITIAL_MODE !== 'student';
+function readBootConfig() {
+  const bootEl = document.getElementById('gas-boot');
+  let mode = (bootEl && bootEl.getAttribute('data-mode')) || '';
+  let appUrl = (bootEl && bootEl.getAttribute('data-url')) || '';
+  if (mode.indexOf(SCRIPTLET_OPEN) !== -1) mode = '';
+  if (appUrl.indexOf(SCRIPTLET_OPEN) !== -1 || !appUrl) appUrl = FALLBACK_APP_URL;
+  if (!mode) {
+    try { mode = new URLSearchParams(location.search).get('mode') || 'host'; } catch (e) { mode = 'host'; }
+  }
+  let parsedState = createDefaultState();
+  try {
+    const raw = (document.getElementById('gas-state-json') || {}).textContent || '';
+    if (raw.trim() && raw.indexOf(SCRIPTLET_OPEN) === -1) {
+      const obj = JSON.parse(raw);
+      if (obj && Array.isArray(obj.teams)) parsedState = obj;
+    }
+  } catch (e) {}
+  return { mode, appUrl, state: parsedState };
+}
+
+const BOOT = readBootConfig();
+const APP_URL = BOOT.appUrl;
+let state = BOOT.state;
+let isHost = BOOT.mode !== 'student';
 let pickedTeamId = '';
 let myTeamId = '';
 let myRole = '';
@@ -549,6 +560,10 @@ let lastItemIdx = state.currentIdx || 0;
 let pollInFlight = false;
 let isEditingTeam = false;
 let lastRenderedTeamSig = '';
+
+function hasGas() {
+  return typeof google !== 'undefined' && google.script && google.script.run;
+}
 
 function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -559,11 +574,48 @@ function getTeamById(tid) {
 }
 
 function getStudentUrl() {
-  const base = APP_URL || location.href.split('?')[0];
+  const base = APP_URL || FALLBACK_APP_URL;
   return base + (base.includes('?') ? '&' : '?') + 'mode=student';
 }
 
-/* ==================== 초기화 ==================== */
+/* ==================== 안전한 QR 코드 생성 (실패해도 화면 유지) ==================== */
+function renderQRInto(el, size) {
+  if (!el) return;
+  el.innerHTML = '';
+  const url = getStudentUrl();
+  let drawn = false;
+  try {
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(el, {
+        text: url,
+        width: size,
+        height: size,
+        colorDark: '#1E5645',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.L
+      });
+      drawn = el.children.length > 0;
+    }
+  } catch (e) {
+    drawn = false;
+  }
+  if (!drawn) {
+    const img = document.createElement('img');
+    img.width = size;
+    img.height = size;
+    img.alt = '학생 입장 QR 코드';
+    img.style.display = 'block';
+    img.style.borderRadius = '6px';
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=' + (size * 2) + 'x' + (size * 2) + '&margin=6&color=1e5645&bgcolor=ffffff&data=' + encodeURIComponent(url);
+    img.onerror = function() {
+      el.innerHTML = '<div style="font-size:0.75rem;color:#64748B;text-align:center;padding:8px;">QR 표시 불가<br/>링크 복사 사용</div>';
+    };
+    el.innerHTML = '';
+    el.appendChild(img);
+  }
+}
+
+/* ==================== 초기화 (매물 화면 먼저 표시!) ==================== */
 function init() {
   if (isHost) {
     document.getElementById('host-view').style.display = 'grid';
@@ -571,23 +623,20 @@ function init() {
     document.getElementById('host-hdr-actions').style.display = 'flex';
     document.getElementById('mode-pill').textContent = '교사 화면';
 
-    const qrEl = document.getElementById('qrcode');
-    qrEl.innerHTML = '';
-    new QRCode(qrEl, {
-      text: getStudentUrl(),
-      width: 120,
-      height: 120,
-      colorDark: '#1E5645',
-      colorLight: '#ffffff',
-      correctLevel: QRCode.CorrectLevel.M
-    });
-    qrEl.addEventListener('click', openBigQR);
+    try { renderHost(true); } catch (e) { showConnError('화면 표시 오류: ' + e.message); }
+
+    try {
+      const qrEl = document.getElementById('qrcode');
+      renderQRInto(qrEl, 120);
+      qrEl.addEventListener('click', openBigQR);
+    } catch (e) {}
 
     const newInput = document.getElementById('new-team-name');
-    newInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addTeamHandler(); }
-    });
-    renderHost(true);
+    if (newInput) {
+      newInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addTeamHandler(); }
+      });
+    }
   } else {
     document.getElementById('host-view').style.display = 'none';
     document.getElementById('client-view').style.display = 'block';
@@ -614,25 +663,27 @@ function init() {
   });
   document.getElementById('c-bid-btn').addEventListener('click', submitClientOpinion);
 
-  setInterval(() => syncNow(false), 2500);
+  if (hasGas()) {
+    syncNow(true);
+    setInterval(() => syncNow(false), 2500);
+  } else {
+    showConnError('미리보기 모드 (Apps Script URL에서 열어 주세요)');
+  }
+}
+
+function showConnError(msg) {
+  const st = document.getElementById('conn-status');
+  if (st) { st.style.color = 'var(--rose)'; st.textContent = '🔴 ' + msg; }
 }
 
 function openBigQR() {
-  const big = document.getElementById('qrcode-big');
-  big.innerHTML = '';
-  new QRCode(big, {
-    text: getStudentUrl(),
-    width: 260,
-    height: 260,
-    colorDark: '#1E5645',
-    colorLight: '#ffffff',
-    correctLevel: QRCode.CorrectLevel.M
-  });
+  renderQRInto(document.getElementById('qrcode-big'), 250);
   document.getElementById('qr-modal').classList.add('open');
 }
 function closeBigQR() { document.getElementById('qr-modal').classList.remove('open'); }
 
 function applyNewState(newState) {
+  if (!newState || !Array.isArray(newState.teams)) return;
   const prevSeq = lastFlashSeq;
   const prevItemIdx = lastItemIdx;
   state = newState;
@@ -653,16 +704,13 @@ function applyNewState(newState) {
     }
   }
 
-  if (isHost) {
-    renderHost(false);
-  } else {
-    if (myTeamId) renderClient();
-    else renderClientTeamPicker();
-  }
+  if (isHost) renderHost(false);
+  else if (myTeamId) renderClient();
+  else renderClientTeamPicker();
 }
 
 function syncNow(forceRefresh) {
-  if (pollInFlight) return;
+  if (!hasGas() || pollInFlight) return;
   if (isHost && isEditingTeam && !forceRefresh) return;
   pollInFlight = true;
   google.script.run
@@ -674,15 +722,10 @@ function syncNow(forceRefresh) {
         st.textContent = '🟢 실시간 동기화 중';
       }
       if (res) applyNewState(res);
-      if (forceRefresh) showFlash('🔄 시트 최신 상태를 불러왔습니다!');
     })
     .withFailureHandler(() => {
       pollInFlight = false;
-      if (isHost) {
-        const st = document.getElementById('conn-status');
-        st.style.color = 'var(--rose)';
-        st.textContent = '🔴 연결 재시도 중...';
-      }
+      if (isHost) showConnError('연결 재시도 중...');
     })
     .getState(!!forceRefresh);
 }
@@ -699,13 +742,13 @@ function copyStudentUrl() {
 
 function renderHost(forceTeams) {
   const item = ITEMS[state.currentIdx] || ITEMS[0];
-  const curBid = state.bids[String(item.id)];
-  const isSold = !!state.sold[String(item.id)];
+  const curBid = (state.bids || {})[String(item.id)];
+  const isSold = !!((state.sold || {})[String(item.id)]);
 
   const navEl = document.getElementById('item-nav');
   navEl.innerHTML = ITEMS.map((it, i) => `
-    <button class="item-tab ${i === state.currentIdx ? 'active' : ''} ${state.sold[String(it.id)] ? 'sold' : ''}" data-idx="${i}">
-      ${it.emoji} ${escapeHtml(it.name)}${state.sold[String(it.id)] ? ' ✓' : ''}
+    <button class="item-tab ${i === state.currentIdx ? 'active' : ''} ${(state.sold || {})[String(it.id)] ? 'sold' : ''}" data-idx="${i}">
+      ${it.emoji} ${escapeHtml(it.name)}${(state.sold || {})[String(it.id)] ? ' ✓' : ''}
     </button>
   `).join('');
   navEl.querySelectorAll('.item-tab').forEach(b => b.addEventListener('click', () => changeItemHandler(Number(b.dataset.idx))));
@@ -733,7 +776,7 @@ function renderHost(forceTeams) {
   btnSell.disabled = isSold;
   btnSell.textContent = isSold ? '✅ 낙찰 완료' : '🔨 낙찰 확정!';
 
-  const pendMap = state.pending[String(item.id)] || {};
+  const pendMap = ((state.pending || {})[String(item.id)]) || {};
   const teams = state.teams || [];
   document.getElementById('pending-list').innerHTML = teams.map(t => {
     const e = pendMap[t.id] || { pro: null, con: null };
@@ -760,10 +803,7 @@ function renderHost(forceTeams) {
       row.className = 'team-row' + (curBid && curBid.teamId === t.id ? ' leading' : '');
 
       const left = document.createElement('div');
-      left.style.display = 'flex';
-      left.style.alignItems = 'center';
-      left.style.gap = '4px';
-      left.style.flex = '1';
+      left.style.cssText = 'display:flex;align-items:center;gap:4px;flex:1;min-width:0;';
 
       const inp = document.createElement('input');
       inp.className = 'team-name-input';
@@ -776,8 +816,7 @@ function renderHost(forceTeams) {
 
       const saveBtn = document.createElement('button');
       saveBtn.className = 'btn btn-outline btn-sm';
-      saveBtn.style.padding = '4px 8px';
-      saveBtn.style.fontSize = '0.74rem';
+      saveBtn.style.cssText = 'padding:4px 8px;font-size:0.74rem;';
       saveBtn.textContent = '저장';
       saveBtn.addEventListener('click', () => renameTeamHandler(t.id, inp.value));
 
@@ -785,19 +824,15 @@ function renderHost(forceTeams) {
       left.appendChild(saveBtn);
 
       const right = document.createElement('div');
-      right.style.display = 'flex';
-      right.style.alignItems = 'center';
-      right.style.gap = '6px';
+      right.style.cssText = 'display:flex;align-items:center;gap:5px;flex-shrink:0;';
 
       const meta = document.createElement('span');
       meta.className = 'team-meta';
-      meta.textContent = `${t.budget}만 · ${t.won.length}개`;
+      meta.textContent = `${t.budget}만 · ${(t.won || []).length}개`;
 
       const delBtn = document.createElement('button');
       delBtn.className = 'btn btn-sm';
-      delBtn.style.background = 'transparent';
-      delBtn.style.color = '#94A3B8';
-      delBtn.style.padding = '2px 5px';
+      delBtn.style.cssText = 'background:transparent;color:#94A3B8;padding:2px 5px;';
       delBtn.textContent = '✕';
       delBtn.title = '삭제';
       delBtn.addEventListener('click', () => deleteTeamHandler(t.id, t.name));
@@ -829,6 +864,7 @@ function renameTeamHandler(teamId, newName) {
   const clean = (newName || '').trim();
   if (!clean) return alert('팀 이름을 입력해 주세요.');
   isEditingTeam = false;
+  if (!hasGas()) { const t = getTeamById(teamId); if (t) t.name = clean; renderHost(true); return; }
   google.script.run
     .withSuccessHandler(res => { showFlash(`✅ [${clean}] 저장 완료!`); applyNewState(res); renderHost(true); })
     .withFailureHandler(err => alert(err.message || err))
@@ -839,6 +875,7 @@ function addTeamHandler() {
   const inp = document.getElementById('new-team-name');
   const clean = inp.value.trim();
   if (!clean) return;
+  if (!hasGas()) return;
   google.script.run
     .withSuccessHandler(res => { inp.value = ''; showFlash(`✅ [${clean}] 팀 추가 완료!`); applyNewState(res); renderHost(true); })
     .withFailureHandler(err => alert(err.message || err))
@@ -847,6 +884,7 @@ function addTeamHandler() {
 
 function deleteTeamHandler(teamId, name) {
   if (!confirm(`'${name}' 팀을 삭제할까요?`)) return;
+  if (!hasGas()) return;
   google.script.run
     .withSuccessHandler(res => { applyNewState(res); renderHost(true); })
     .withFailureHandler(err => alert(err.message || err))
@@ -854,6 +892,9 @@ function deleteTeamHandler(teamId, name) {
 }
 
 function changeItemHandler(idx) {
+  state.currentIdx = idx;
+  renderHost(false);
+  if (!hasGas()) return;
   google.script.run
     .withSuccessHandler(res => applyNewState(res))
     .withFailureHandler(err => alert(err.message || err))
@@ -863,6 +904,7 @@ function prevItem() { changeItemHandler((state.currentIdx - 1 + ITEMS.length) % 
 function nextItem() { changeItemHandler((state.currentIdx + 1) % ITEMS.length); }
 
 function cancelCurrentBid() {
+  if (!hasGas()) return;
   google.script.run
     .withSuccessHandler(res => { showFlash('↩ 이번 매물 입찰이 취소되었습니다.'); applyNewState(res); })
     .withFailureHandler(err => alert(err.message || err))
@@ -870,6 +912,7 @@ function cancelCurrentBid() {
 }
 
 function confirmSale() {
+  if (!hasGas()) return;
   google.script.run
     .withSuccessHandler(res => applyNewState(res))
     .withFailureHandler(err => alert(err.message || err))
@@ -878,6 +921,7 @@ function confirmSale() {
 
 function resetAuction() {
   if (!confirm('입찰 기록과 팀 예산을 초기화할까요? (변경한 팀 이름은 유지됩니다)')) return;
+  if (!hasGas()) return;
   google.script.run
     .withSuccessHandler(res => { showFlash('🔄 경매 초기화 완료!'); applyNewState(res); renderHost(true); })
     .withFailureHandler(err => alert(err.message || err))
@@ -886,7 +930,7 @@ function resetAuction() {
 
 function openFinalResults() {
   const itemRows = ITEMS.map(it => {
-    const s = state.sold[String(it.id)];
+    const s = (state.sold || {})[String(it.id)];
     const profit = s ? (it.newPrice - (s.price + it.repairCost)) : '-';
     return `
       <tr>
@@ -977,9 +1021,9 @@ function renderClient() {
   }
 
   const item = ITEMS[state.currentIdx] || ITEMS[0];
-  const curBid = state.bids[String(item.id)];
-  const isSold = !!state.sold[String(item.id)];
-  const myPend = (state.pending[String(item.id)] && state.pending[String(item.id)][myTeamId]) || { pro: null, con: null };
+  const curBid = (state.bids || {})[String(item.id)];
+  const isSold = !!((state.sold || {})[String(item.id)]);
+  const myPend = (((state.pending || {})[String(item.id)]) && state.pending[String(item.id)][myTeamId]) || { pro: null, con: null };
 
   document.getElementById('c-my-team').textContent = '👥 ' + team.name;
   document.getElementById('c-my-budget').textContent = team.budget;
@@ -1023,6 +1067,7 @@ function setClientBidMsg(msg, color) {
 }
 
 function submitClientOpinion() {
+  if (!hasGas()) return setClientBidMsg('⚠️ 웹앱 배포 주소에서 열어 주세요.', 'var(--rose)');
   const reason = document.getElementById('c-bid-reason').value.trim();
   if (!reason) return setClientBidMsg('⚠️ 이유를 짧게 입력해 주세요!', 'var(--rose)');
 
@@ -1071,6 +1116,10 @@ function triggerFlashEffect(msg) {
     target.classList.add('flash-dark');
   }
 }
+
+window.addEventListener('error', e => {
+  showConnError('오류: ' + (e.message || '스크립트 오류'));
+});
 
 init();
 </script>
