@@ -248,12 +248,13 @@
   <div class="brand">
     <span>💸</span>
     <span>7과 중고 가전제품 경매</span>
-    <span class="ver-pill">v2.0</span>
+    <span class="ver-pill">v2.1</span>
     <span class="pill" id="mode-pill">교사 화면</span>
   </div>
   <div class="hdr-actions" id="host-hdr-actions">
     <button class="btn btn-amber btn-sm" onclick="openFinalResults()">🎉 수리비 공개 & 우승</button>
-    <button class="btn btn-ghost btn-sm" onclick="syncNow(true)">🔄 시트 새로고침</button>
+    <button class="btn btn-ghost btn-sm" onclick="openApiModal()">⚙️ 시트 주소</button>
+    <button class="btn btn-ghost btn-sm" onclick="syncNow(true)">🔄 새로고침</button>
     <button class="btn btn-ghost btn-sm" onclick="resetAuction()">초기화</button>
   </div>
 </header>
@@ -306,7 +307,7 @@
     <div class="card" style="margin-bottom:14px;">
       <div class="card-title">
         <span>📱 QR 입장 (학생용 · 클릭 시 확대)</span>
-        <span id="conn-status" style="font-size:0.78rem; color:var(--amber);">🟡 구글 시트 연결 중...</span>
+        <span id="conn-status" style="font-size:0.78rem; color:var(--amber); cursor:pointer; text-decoration:underline;" onclick="openApiModal()" title="클릭해 시트 연결 주소 확인/변경">🟡 구글 시트 연결 중...</span>
       </div>
       <div class="qr-box">
         <div id="qrcode" title="클릭하면 QR 코드를 크게 볼 수 있어요">QR</div>
@@ -322,7 +323,7 @@
 
       <div class="card-title" style="margin-top:6px;">
         <span>🏆 팀 이름 & 예산 (기본 7팀 · 50만 원)</span>
-        <span style="font-size:0.78rem; color:var(--muted);" id="team-count">7팀</span>
+        <div style="display:flex;align-items:center;gap:6px;"><span style="font-size:0.78rem; color:var(--muted);" id="team-count">7팀</span><button class="btn btn-primary btn-sm" onclick="saveAllTeamNamesHandler()">💾 이름 전체 저장</button></div>
       </div>
       <div style="font-size:0.77rem; color:var(--muted); margin-bottom:8px;">
         이름을 바꾸고 [저장]을 누르면 학생 화면에 바로 반영됩니다. (입찰 기록 유지)
@@ -445,10 +446,36 @@
   </div>
 </div>
 
+<!-- API 주소 설정 & 연결 진단 모달 -->
+<div class="modal-bg" id="api-modal">
+  <div class="modal" style="max-width:520px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="font-size:1.15rem; font-weight:900; color:var(--green-deep);">⚙️ 구글 시트 웹앱 주소 설정</h2>
+      <button class="btn btn-outline btn-sm" id="btn-close-api">닫기 ✕</button>
+    </div>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px; line-height:1.5;">
+      <strong>Failed to fetch</strong>가 뜰 때:<br/>
+      1) Apps Script → <strong>배포 관리 → 연필(수정) → 새 버전 → 액세스 권한: 모든 사용자 → 배포</strong> 확인<br/>
+      2) 만약 <strong>새 배포</strong>로 주소가 바뀌었다면 아래에 새 <code>/exec</code> 주소를 붙여 넣고 저장하세요.
+    </p>
+    <input class="input" id="api-url-input" style="width:100%; margin-bottom:10px; font-size:0.8rem;" placeholder="https://script.google.com/macros/s/.../exec" />
+    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between;">
+      <button class="btn btn-outline btn-sm" onclick="testApiInNewTab()">🔍 새 탭에서 API 확인</button>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="resetApiUrl()">기본값</button>
+        <button class="btn btn-primary btn-sm" onclick="saveApiUrl()">💾 저장 및 연결</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="footer-credit">Developed by 최지현</div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbxFeYBOe4tTZQNoL-osKVO64J23E4bT2JXo2jHXO2qxEURQ7g_nJxV0PgPn6MYqUHX2/exec';
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxFeYBOe4tTZQNoL-osKVO64J23E4bT2JXo2jHXO2qxEURQ7g_nJxV0PgPn6MYqUHX2/exec';
+const API_STORE_KEY = 'skku7_auction_api_url_v21';
+const _bootParams = new URLSearchParams(location.search);
+let API_URL = _bootParams.get('api') || localStorage.getItem(API_STORE_KEY) || DEFAULT_API_URL;
 
 const ITEMS = [
   {
@@ -549,31 +576,75 @@ function getTeamById(tid) {
 
 function getStudentUrl() {
   const base = location.href.split('?')[0].split('#')[0];
-  return base + '?mode=student';
+  let url = base + '?mode=student';
+  if (API_URL && API_URL !== DEFAULT_API_URL) {
+    url += '&api=' + encodeURIComponent(API_URL);
+  }
+  return url;
 }
 
-/* ==================== GAS 백엔드 API 호출 (GitHub Pages CORS 완전 대응) ==================== */
-async function apiGetState(force) {
-  const url = API_URL + '?action=getState' + (force ? '&force=1' : '') + '&t=' + Date.now();
-  const res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+/* ==================== GAS 백엔드 API 호출 (GET 단일화 · CORS/리다이렉트 완벽 대응) ==================== */
+async function apiCall(action, data) {
+  const payload = Object.assign({ action }, data || {});
+  const qs = '?action=' + encodeURIComponent(action)
+    + '&payload=' + encodeURIComponent(JSON.stringify(payload))
+    + '&t=' + Date.now();
+  let res;
+  if (qs.length < 1800) {
+    res = await fetch(API_URL + qs, { method: 'GET', redirect: 'follow' });
+  } else {
+    res = await fetch(API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+  }
   const text = await res.text();
   let json;
-  try { json = JSON.parse(text); } catch (e) { throw new Error('Apps Script 배포(모든 사용자)를 확인해 주세요.'); }
+  try {
+    json = JSON.parse(text);
+  } catch (e) {
+    throw new Error('Apps Script v2.1 재배포(새 버전 · 모든 사용자)가 필요합니다.');
+  }
+  return json;
+}
+
+async function apiGetState(force) {
+  const json = await apiCall('getState', { force: !!force });
   if (!json.ok) throw new Error(json.msg || '데이터 불러오기 실패');
   return json.state;
 }
 
 async function apiPost(action, data) {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    redirect: 'follow',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(Object.assign({ action }, data || {}))
-  });
-  const text = await res.text();
-  let json;
-  try { json = JSON.parse(text); } catch (e) { throw new Error('Apps Script 배포(새 버전 · 모든 사용자)를 확인해 주세요.'); }
-  return json;
+  return await apiCall(action, data);
+}
+
+function openApiModal() {
+  document.getElementById('api-url-input').value = API_URL;
+  document.getElementById('api-modal').classList.add('open');
+}
+function closeApiModal() { document.getElementById('api-modal').classList.remove('open'); }
+function testApiInNewTab() {
+  const u = (document.getElementById('api-url-input').value || API_URL).trim();
+  window.open(u + '?action=getState', '_blank');
+}
+function saveApiUrl() {
+  const val = document.getElementById('api-url-input').value.trim();
+  if (!val || !val.startsWith('https://script.google.com/')) return alert('올바른 Apps Script /exec 주소를 입력해 주세요.');
+  API_URL = val;
+  localStorage.setItem(API_STORE_KEY, val);
+  closeApiModal();
+  renderQRInto(document.getElementById('qrcode'), 120);
+  syncNow(true);
+  showFlash('🔗 새 시트 주소로 연결을 시도합니다!');
+}
+function resetApiUrl() {
+  localStorage.removeItem(API_STORE_KEY);
+  API_URL = DEFAULT_API_URL;
+  document.getElementById('api-url-input').value = API_URL;
+  renderQRInto(document.getElementById('qrcode'), 120);
+  syncNow(true);
 }
 
 /* ==================== 안전한 QR 코드 생성 ==================== */
@@ -639,6 +710,8 @@ function init() {
   document.getElementById('results-modal').addEventListener('click', e => { if (e.target.id === 'results-modal') closeResults(); });
   document.getElementById('btn-close-qr').addEventListener('click', closeBigQR);
   document.getElementById('qr-modal').addEventListener('click', e => { if (e.target.id === 'qr-modal') closeBigQR(); });
+  document.getElementById('btn-close-api').addEventListener('click', closeApiModal);
+  document.getElementById('api-modal').addEventListener('click', e => { if (e.target.id === 'api-modal') closeApiModal(); });
 
   document.querySelectorAll('.role-btn').forEach(btn => btn.addEventListener('click', () => pickRole(btn.dataset.role)));
   document.getElementById('btn-enter-room').addEventListener('click', enterClientBidRoom);
@@ -795,6 +868,7 @@ function renderHost(forceTeams) {
 
       const inp = document.createElement('input');
       inp.className = 'team-name-input';
+      inp.dataset.teamId = t.id;
       inp.value = t.name;
       inp.addEventListener('focus', () => { isEditingTeam = true; });
       inp.addEventListener('blur', () => { setTimeout(() => { isEditingTeam = false; }, 180); });
@@ -846,6 +920,21 @@ function renderHost(forceTeams) {
       </div>
     `).join('');
   }
+}
+
+async function saveAllTeamNamesHandler() {
+  const inputs = Array.from(document.querySelectorAll('#team-list .team-name-input'));
+  if (!inputs.length) return;
+  const list = inputs.map(inp => ({ id: inp.dataset.teamId, name: inp.value.trim() }));
+  if (list.some(x => !x.name)) return alert('비어 있는 팀 이름을 채워 주세요.');
+  isEditingTeam = false;
+  try {
+    const res = await apiPost('renameAllTeams', { list });
+    if (!res.ok) return alert(res.msg || '전체 저장 실패');
+    showFlash('✅ ' + list.length + '개 팀 이름 전체 저장 완료!');
+    applyNewState(res.state);
+    renderHost(true);
+  } catch (err) { alert(err.message); }
 }
 
 async function renameTeamHandler(teamId, newName) {
