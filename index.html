@@ -303,7 +303,7 @@
   <div class="brand">
     <span>💸</span>
     <span>7과 중고 가전제품 경매</span>
-    <span class="ver-pill">v2.3</span>
+    <span class="ver-pill">v2.4</span>
     <span class="pill" id="mode-pill">교사 화면</span>
   </div>
   <div class="hdr-actions" id="host-hdr-actions">
@@ -324,7 +324,7 @@
       <div class="item-hero" id="item-hero"></div>
 
       <div class="bid-stage" id="host-bid-stage">
-        <div class="bid-stage-label">🔥 현재 최고 입찰 (👍 찬성 + 👎 반대 2명 모두 [입찰 희망] 클릭 시 반영)</div>
+        <div class="bid-stage-label">🔥 현재 최고 입찰</div>
         <div class="bid-main">
           <div class="bid-team" id="cur-bid-team">아직 입찰 팀 없음</div>
           <div class="bid-price" id="cur-bid-price">15만 원</div>
@@ -335,10 +335,7 @@
       </div>
 
       <div style="margin-bottom:14px;">
-        <div style="font-size:0.84rem; font-weight:800; color:var(--green-deep); margin-bottom:6px;">
-          📋 이번 매물 팀별 합의 현황 (2명 모두 완료 → 자동 입찰!)
-        </div>
-        <div class="pending-list" id="pending-list"></div>
+        <div class="pending-list" id="pending-list" style="margin-top:0;"></div>
       </div>
 
       <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; align-items:center;">
@@ -357,14 +354,12 @@
   <div>
     <div class="card" style="margin-bottom:14px;">
       <div class="card-title">
-        <span>📱 QR 입장 (학생용 · 클릭 시 확대)</span>
-        <span id="conn-status" style="font-size:0.78rem; color:var(--amber); cursor:pointer; text-decoration:underline;" onclick="openApiModal()" title="클릭해 시트 연결 주소 확인/변경">🟡 구글 시트 연결 중...</span>
+        <span>📱 QR 입장</span>
       </div>
       <div class="qr-box">
         <div id="qrcode" title="클릭하면 QR 코드를 크게 볼 수 있어요">QR</div>
         <div class="qr-info">
-          <h3>스마트폰으로 QR 스캔!</h3>
-          <p>타이핑 없이 토론 후 [입찰 희망] 버튼만 클릭!</p>
+          <h3 style="margin-bottom:8px;">스마트폰으로 QR 스캔!</h3>
           <div class="qr-btns">
             <button class="btn btn-outline btn-sm" onclick="copyStudentUrl()">🔗 학생 링크 복사</button>
             <button class="btn btn-outline btn-sm" onclick="window.open(getStudentUrl(), '_blank')">📱 학생 화면 테스트</button>
@@ -374,8 +369,9 @@
 
       <div class="card-title" style="margin-top:6px;">
         <span>🏆 팀 이름 & 예산 (기본 7팀 · 50만 원)</span>
-        <div style="display:flex;align-items:center;gap:6px;">
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
           <span style="font-size:0.78rem; color:var(--muted);" id="team-count">7팀</span>
+          <button class="btn btn-outline btn-sm" onclick="resetTeamNamesHandler()" title="현재 팀 이름을 팀 1, 팀 2, 팀 3... 순서로 초기화">🔄 이름 1,2,3 초기화</button>
           <button class="btn btn-primary btn-sm" onclick="saveAllTeamNamesHandler()">💾 이름 전체 저장</button>
         </div>
       </div>
@@ -514,6 +510,7 @@
       <h2 style="font-size:1.15rem; font-weight:900; color:var(--green-deep);">⚙️ 구글 시트 웹앱 주소 설정</h2>
       <button class="btn btn-outline btn-sm" id="btn-close-api">닫기 ✕</button>
     </div>
+    <div id="conn-status" style="font-size:0.82rem; font-weight:800; color:var(--amber); margin-bottom:8px;">🟡 구글 시트 연결 중...</div>
     <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px; line-height:1.5;">
       <strong>Failed to fetch</strong>가 뜰 때:<br/>
       1) Apps Script → <strong>배포 관리 → 연필(수정) → 새 버전 → 액세스 권한: 모든 사용자 → 배포</strong> 확인<br/>
@@ -953,8 +950,7 @@ async function syncNow(forceRefresh) {
     const newState = await apiGetState(!!forceRefresh);
     if (isHost) {
       const st = document.getElementById('conn-status');
-      st.style.color = 'var(--green-mid)';
-      st.textContent = '🟢 구글 시트 실시간 연동';
+      if (st) { st.style.color = 'var(--green-mid)'; st.textContent = '🟢 구글 시트 실시간 연동'; }
     } else {
       const jm = document.getElementById('client-join-msg');
       if (jm) { jm.style.color = 'var(--green-mid)'; jm.textContent = '🟢 교실 시트와 실시간 연결 완료!'; }
@@ -963,8 +959,7 @@ async function syncNow(forceRefresh) {
   } catch (err) {
     if (isHost) {
       const st = document.getElementById('conn-status');
-      st.style.color = 'var(--rose)';
-      st.textContent = '🔴 ' + (err.message || '연결 재시도 중...');
+      if (st) { st.style.color = 'var(--rose)'; st.textContent = '🔴 ' + (err.message || '연결 재시도 중...'); }
     } else {
       const jm = document.getElementById('client-join-msg');
       if (jm) { jm.style.color = 'var(--rose)'; jm.textContent = '🔴 연결 재시도 중...'; }
@@ -1052,11 +1047,9 @@ function renderHost(forceTeams) {
   navEl.querySelectorAll('.item-tab').forEach(b => b.addEventListener('click', () => changeItemHandler(Number(b.dataset.idx))));
 
   const clueOpen = isClueRevealed(item.id);
-  const phaseBadgeHtml = isSold
+  const soldBadgeHtml = isSold
     ? `<span class="phase-badge" style="background:#E2E8F0; color:#475569;">🔨 낙찰 완료</span>`
-    : (clueOpen
-        ? `<span class="phase-badge phase-r2">🔥 2차 입찰 · 추가 정보 공개!</span>`
-        : `<span class="phase-badge phase-r1">1차 입찰 · 기본 정보</span>`);
+    : '';
 
   const clueBlockHtml = clueOpen ? `
     <div class="clue-box">
@@ -1081,21 +1074,17 @@ function renderHost(forceTeams) {
         <div class="item-emoji">${item.emoji}</div>
         <div>
           <div style="font-size:0.82rem; font-weight:800; color:var(--green-mid); display:flex; align-items:center; flex-wrap:wrap;">
-            <span>${escapeHtml(item.tag)}</span>${phaseBadgeHtml}
+            <span>${escapeHtml(item.tag)}</span>${soldBadgeHtml}
           </div>
           <div class="item-name">${escapeHtml(item.name)}</div>
           <div class="item-prices">새 제품 가격: ${item.newPrice}만 원 &nbsp;|&nbsp; <span style="color:var(--rose);">시작가: ${item.startPrice}만 원</span></div>
         </div>
       </div>
-      <button class="btn btn-outline btn-sm" onclick="toggleHostSamples()">
-        ${showHostSamples ? '🙈 말하기 샘플 숨기기' : '💬 1~7과 말하기 샘플'}
-      </button>
     </div>
     <ul class="item-desc-list">
       ${item.lines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}
     </ul>
     ${clueBlockHtml}
-    ${showHostSamples ? buildSampleHtml(item) : ''}
   `;
 
   document.getElementById('cur-bid-team').textContent = curBid ? `👑 ${curBid.teamName}` : '아직 입찰 팀 없음';
@@ -1187,6 +1176,21 @@ function renderHost(forceTeams) {
       </div>
     `).join('');
   }
+}
+
+async function resetTeamNamesHandler() {
+  const teams = state.teams || [];
+  if (!teams.length) return;
+  if (!confirm(`현재 ${teams.length}개 팀 이름을 [팀 1, 팀 2, ..., 팀 ${teams.length}] 순서로 초기화할까요?\n(남은 돈과 낙찰 기록은 유지됩니다)`)) return;
+  const list = teams.map((t, i) => ({ id: t.id, name: '팀 ' + (i + 1) }));
+  isEditingTeam = false;
+  try {
+    const res = await apiPost('renameAllTeams', { list });
+    if (!res.ok) return alert(res.msg || '팀 이름 초기화 실패');
+    showFlash(`✅ 팀 이름을 [팀 1 ~ 팀 ${list.length}]로 초기화했습니다!`);
+    applyNewState(res.state);
+    renderHost(true);
+  } catch (err) { alert(err.message); }
 }
 
 async function saveAllTeamNamesHandler() {
